@@ -107,16 +107,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/dp4"
                 android:orientation="horizontal"
+                android:id="@+id/rating_layout"
                 android:gravity="center_vertical">
 
                 <TextView
                     android:id="@+id/rating_label"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
                     android:text="Rating:"
-                    android:textSize="13sp"
                     android:textColor="@color/black"
-                    android:layout_marginEnd="6dp" />
+                    android:textSize="13sp" />
 
                 <RatingBar
                     android:id="@+id/order_rating"

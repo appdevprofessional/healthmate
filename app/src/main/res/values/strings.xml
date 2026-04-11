@@ -28,4 +28,7 @@
     <string name="edit_contact_address_note">* Your current address will be included in the SOS alert message sent to the emergency contact.</string>
     <string name="save_details">Save Details</string>
     <string name="save_details_success">Details saved (UI only)</string>
+
+    <!-- FCM -->
+    <string name="default_notification_channel_id" translatable="false">healthmate_notifications</string>
 </resources>

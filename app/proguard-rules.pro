@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Firebase Cloud Messaging ---
+-keep class com.google.firebase.messaging.** { *; }
+-keep class com.nitesh.healthmate.app.MyFirebaseMessagingService { *; }
+-dontwarn com.google.firebase.messaging.**

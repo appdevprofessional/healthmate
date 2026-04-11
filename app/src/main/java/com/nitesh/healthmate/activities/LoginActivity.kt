@@ -144,12 +144,30 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
     /**
      * Routes the user to the appropriate landing screen based on Firestore `type` field.
      * Saves the user session before navigating so the login persists across app restarts.
+     * For hospital users, triggers FCM token generation and Firestore persistence
+     * in parallel (fire-and-forget) so navigation is not blocked.
      * Reuses the exact navigation blocks that already existed in the original code.
      */
     private fun navigateByUserType(type: String) {
         // Persist session
         val userId = findViewById<android.widget.EditText>(R.id.user_name_ed).text.toString().trim()
         SessionManager.getInstance(this).saveSession(userId, type)
+
+        // For hospital users: trigger FCM token save (fire-and-forget, non-blocking)
+        if (type.lowercase() == "hospital" && userId.isNotBlank()) {
+            if (::viewModel.isInitialized) {
+                viewModel.saveFcmTokenForHospital(userId)
+            } else {
+                // Auto-redirect path — ViewModel not initialised, use a standalone coroutine
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    try {
+                        com.nitesh.healthmate.app.FcmTokenHelper.fetchAndSaveToken(userId)
+                    } catch (e: Exception) {
+                        android.util.Log.e("LoginActivity", "FCM token save failed", e)
+                    }
+                }
+            }
+        }
 
         when (type.lowercase()) {
             "hospital" -> {

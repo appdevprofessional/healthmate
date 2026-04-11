@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthMate — Codebase Structure Report</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ============================================================= -->
+<!-- HERO                                                           -->
+<!-- ============================================================= -->
+<header class="hero">
+  <h1>🩺 HealthMate — Codebase Structure Report</h1>
+  <p>Interactive design-level documentation for the <strong>app</strong> module.
+     Explore packages, classes, and methods at a glance.</p>
+</header>
+
+<!-- ============================================================= -->
+<!-- STATS BAR                                                      -->
+<!-- ============================================================= -->
+<div class="stats-bar">
+  <div class="stat"><div class="num">20</div><div class="label">Packages</div></div>
+  <div class="stat"><div class="num">73</div><div class="label">Classes / Files</div></div>
+  <div class="stat"><div class="num">4</div><div class="label">Activities</div></div>
+  <div class="stat"><div class="num">13</div><div class="label">Fragments</div></div>
+  <div class="stat"><div class="num">11</div><div class="label">ViewModels</div></div>
+  <div class="stat"><div class="num">11</div><div class="label">Repositories</div></div>
+  <div class="stat"><div class="num">10</div><div class="label">Use Cases</div></div>
+</div>
+
+<!-- ============================================================= -->
+<!-- SEARCH                                                         -->
+<!-- ============================================================= -->
+<div class="search-bar">
+  <input id="searchInput" type="text" placeholder="🔍  Search packages, classes, or methods…" />
+</div>
+
+<div class="container">
+
+<!-- ============================================================= -->
+<!-- ARCHITECTURE OVERVIEW                                          -->
+<!-- ============================================================= -->
+<section id="architecture">
+  <h2>Architecture Overview</h2>
+  <div class="arch-block">
+    <p>
+      HealthMate follows a <strong>feature-first MVVM + Clean Architecture</strong> pattern.
+      Each feature (login, sosalert, hospitalslist, etc.) is organized into its own top-level
+      package with consistent sub-packages:
+    </p>
+    <p>
+      <code>model</code> → Data / UI-state classes &nbsp;|&nbsp;
+      <code>repository</code> → Data sources (Firestore, local) &nbsp;|&nbsp;
+      <code>usecase</code> → Business logic &nbsp;|&nbsp;
+      <code>viewmodel</code> → State management (LiveData) &nbsp;|&nbsp;
+      <code>userinterface</code> → Fragments (View layer) &nbsp;|&nbsp;
+      <code>service</code> → Platform abstractions (GPS, SMS) &nbsp;|&nbsp;
+      <code>adapter</code> → RecyclerView adapters
+    </p>
+    <p>
+      Cross-cutting concerns live in the <code>app</code> package (Application, FCM, Notifications),
+      <code>base</code> (base Activity/Fragment), <code>common</code> (SessionManager, DataStore,
+      constants), and <code>core.model</code> (shared domain models).
+    </p>
+    <p><strong>Key technology stack:</strong> Kotlin · Android Jetpack (ViewModel, LiveData, Navigation, Compose for theming) · Firebase Firestore · Firebase Cloud Messaging · View Binding · Material Design 3</p>
+
+    <h3 style="margin-top:16px;">High-Level Flows</h3>
+    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:6px;">Login Flow (Patient / Hospital)</p>
+    <div class="flow-diagram">
+      <span class="step">LoginActivity</span><span class="arrow">→</span>
+      <span class="step">LoginViewModel</span><span class="arrow">→</span>
+      <span class="step">LoginUseCase</span><span class="arrow">→</span>
+      <span class="step">LoginRepository</span><span class="arrow">→</span>
+      <span class="step">Firestore</span>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-muted);margin:12px 0 6px;">SOS Alert Flow</p>
+    <div class="flow-diagram">
+      <span class="step">SOSAlertFragment</span><span class="arrow">→</span>
+      <span class="step">SOSAlertViewModel</span><span class="arrow">→</span>
+      <span class="step">SOSAlertUseCase</span><span class="arrow">→</span>
+      <span class="step">SOSAlertRepository</span><span class="arrow">→</span>
+      <span class="step">GPS / Geocoder / SMS</span>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-muted);margin:12px 0 6px;">FCM Notification Flow</p>
+    <div class="flow-diagram">
+      <span class="step">FCM Push</span><span class="arrow">→</span>
+      <span class="step">MyFirebaseMessagingService</span><span class="arrow">→</span>
+      <span class="step">AppLifecycleObserver</span><span class="arrow">→</span>
+      <span class="step">Foreground Dialog / NotificationHelper</span>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-muted);margin:12px 0 6px;">Emergency Request Flow (Hospital)</p>
+    <div class="flow-diagram">
+      <span class="step">RequestListFragment</span><span class="arrow">→</span>
+      <span class="step">RequestListViewModel</span><span class="arrow">→</span>
+      <span class="step">RequestListRepository</span><span class="arrow">→</span>
+      <span class="step">Firestore</span><span class="arrow">→</span>
+      <span class="step">RequestDetailFragment</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- PACKAGE TREE                                                   -->
+<!-- ============================================================= -->
+<section id="packages">
+  <h2>Package &amp; Class Explorer</h2>
+
+  <div class="toolbar">
+    <button id="expandAll">▶ Expand All</button>
+    <button id="collapseAll">◀ Collapse All</button>
+  </div>
+
+  <ul class="tree">
+
+    <!-- ========== (root) ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">com.nitesh.healthmate</span>
+        <span class="pkg-path">app/src/main/java/com/nitesh/healthmate/</span>
+      </div>
+      <div class="pkg-body">
+        <!-- MainActivity -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">MainActivity</span>
+            <span class="badge badge-activity">Activity</span>
+            <span class="cls-desc">Default Compose entry point (scaffold + greeting)</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">MainActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>Greeting(name: String, modifier: Modifier) — @Composable</li>
+              <li>GreetingPreview() — @Composable @Preview</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== activities ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">activities</span>
+        <span class="pkg-path">.activities/</span>
+      </div>
+      <div class="pkg-body">
+        <!-- LoginActivity -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">LoginActivity</span>
+            <span class="badge badge-activity">Activity</span>
+            <span class="cls-desc">Login screen — captures credentials, delegates to LoginViewModel</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">activities/LoginActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>setupViewModel()</li>
+              <li>setupClickListeners()</li>
+              <li>onLoginButtonClicked()</li>
+              <li>observeLoginState()</li>
+              <li>navigateByUserType(userType: String)</li>
+              <li>showLoadingDialog(message: String)</li>
+              <li>dismissLoadingDialog()</li>
+              <li>setLoginButtonEnabled(enabled: Boolean)</li>
+              <li>showErrorMessage(message: String)</li>
+            </ul>
+          </div>
+        </div>
+        <!-- LandingActivity -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">LandingActivity</span>
+            <span class="badge badge-activity">Activity</span>
+            <span class="cls-desc">Patient-side landing — BottomNav + NavController</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">activities/LandingActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>setupLogout()</li>
+              <li>showLogoutConfirmation()</li>
+              <li>performLogout()</li>
+              <li>setupActionBar()</li>
+              <li>setTitle(title: CharSequence?)</li>
+              <li>showActionBar()</li>
+              <li>hideActionBar()</li>
+              <li>showBackButton()</li>
+              <li>hideBackButton()</li>
+            </ul>
+          </div>
+        </div>
+        <!-- HospitalLandingActivity -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">HospitalLandingActivity</span>
+            <span class="badge badge-activity">Activity</span>
+            <span class="cls-desc">Hospital-side landing — BottomNav + emergency request dialog</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">activities/HospitalLandingActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>setupLogout()</li>
+              <li>showLogoutConfirmation()</li>
+              <li>performLogout()</li>
+              <li>onResume()</li>
+              <li>setupActionBar()</li>
+              <li>setTitle(title: CharSequence?)</li>
+              <li>showActionBar() / hideActionBar()</li>
+              <li>showBackButton() / hideBackButton()</li>
+              <li>shodEmergencyRequest()</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== app ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">app</span>
+        <span class="pkg-path">.app/</span>
+      </div>
+      <div class="pkg-body">
+        <!-- HealthMateApplication -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">HealthMateApplication</span>
+            <span class="badge badge-application">Application</span>
+            <span class="cls-desc">Global init — notification channel, lifecycle observer</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/HealthMateApplication.kt</div>
+            <ul class="method-list">
+              <li>onCreate()</li>
+              <li>createNotificationChannel(context: Context) — companion</li>
+            </ul>
+          </div>
+        </div>
+        <!-- MyFirebaseMessagingService -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">MyFirebaseMessagingService</span>
+            <span class="badge badge-service">Service</span>
+            <span class="cls-desc">FCM service — routes push to dialog or system notification</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/MyFirebaseMessagingService.kt</div>
+            <ul class="method-list">
+              <li>onNewToken(token: String)</li>
+              <li>onMessageReceived(remoteMessage: RemoteMessage)</li>
+              <li>showForegroundDialog(title: String, body: String)</li>
+            </ul>
+          </div>
+        </div>
+        <!-- NotificationHelper -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">NotificationHelper</span>
+            <span class="badge badge-utility">Utility</span>
+            <span class="cls-desc">Builds themed system notifications with Accept/Reject actions</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/NotificationHelper.kt</div>
+            <ul class="method-list">
+              <li>showThemedNotification(context: Context, title: String, body: String)</li>
+              <li>buildActionPendingIntent(context, notificationId, action) — private</li>
+            </ul>
+          </div>
+        </div>
+        <!-- NotificationActionReceiver -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">NotificationActionReceiver</span>
+            <span class="badge badge-receiver">BroadcastReceiver</span>
+            <span class="cls-desc">Handles Accept/Reject button clicks from system notifications</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/NotificationActionReceiver.kt</div>
+            <ul class="method-list">
+              <li>onReceive(context: Context, intent: Intent)</li>
+            </ul>
+          </div>
+        </div>
+        <!-- NotificationTrampolineActivity -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">NotificationTrampolineActivity</span>
+            <span class="badge badge-activity">Activity</span>
+            <span class="cls-desc">Transparent trampoline — re-posts themed notification on tap</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/NotificationTrampolineActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>navigateToApp() — private</li>
+            </ul>
+          </div>
+        </div>
+        <!-- AppLifecycleObserver -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">AppLifecycleObserver</span>
+            <span class="badge badge-observer">Observer / Singleton</span>
+            <span class="cls-desc">Tracks foreground state &amp; current Activity reference</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/AppLifecycleObserver.kt</div>
+            <ul class="method-list">
+              <li>isAppInForeground: Boolean — property</li>
+              <li>currentActivity: Activity? — property</li>
+              <li>onStart(owner: LifecycleOwner)</li>
+              <li>onStop(owner: LifecycleOwner)</li>
+              <li>onActivityResumed(activity: Activity)</li>
+              <li>onActivityPaused(activity: Activity)</li>
+              <li>onActivityDestroyed(activity: Activity)</li>
+            </ul>
+          </div>
+        </div>
+        <!-- FcmTokenHelper -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">FcmTokenHelper</span>
+            <span class="badge badge-utility">Utility / Singleton</span>
+            <span class="cls-desc">Fetches FCM token and persists via FcmTokenRepository</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/FcmTokenHelper.kt</div>
+            <ul class="method-list">
+              <li>suspend fetchAndSaveToken(userId: String, repository: FcmTokenRepository)</li>
+            </ul>
+          </div>
+        </div>
+        <!-- FcmTokenRepository -->
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">FcmTokenRepository</span>
+            <span class="badge badge-repository">Repository</span>
+            <span class="cls-desc">Persists FCM token to Firestore hospitals collection</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">app/FcmTokenRepository.kt</div>
+            <ul class="method-list">
+              <li>suspend saveFcmToken(userId: String, token: String): Boolean</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== base ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">base</span>
+        <span class="pkg-path">.base/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">BaseHealthmateActivity</span>
+            <span class="badge badge-activity">Activity (Base)</span>
+            <span class="cls-desc">Open base AppCompatActivity for all activities</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">base/BaseHealthmateActivity.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">HealthMateBaseFragment</span>
+            <span class="badge badge-fragment">Fragment (Base)</span>
+            <span class="cls-desc">Base Fragment — permissions, DataStore helpers, action bar utils</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">base/HealthMateBaseFragment.kt</div>
+            <ul class="method-list">
+              <li>onCreate(savedInstanceState: Bundle?)</li>
+              <li>onCreateView(inflater, container, savedInstanceState)</li>
+              <li>onViewCreated(view, savedInstanceState)</li>
+              <li>getStringValue(key: String): String</li>
+              <li>setStringValue(key: String, value: String)</li>
+              <li>getBooleanValue(key: String): Boolean</li>
+              <li>setBooleanValue(key: String, value: Boolean)</li>
+              <li>hideActionBar() / showActionBar()</li>
+              <li>hideBackButton() / showBackButton()</li>
+              <li>setTitle(title: String)</li>
+              <li>logoutUser(): LinearLayout?</li>
+              <li>checkPermissions() — private</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== common ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">common</span>
+        <span class="pkg-path">.common/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">AppConstants</span>
+            <span class="badge badge-utility">Utility / Object</span>
+            <span class="cls-desc">Global string constants for SharedPreferences, Firestore keys, etc.</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">common/AppConstants.kt</div>
+            <ul class="method-list">
+              <li>SHARE_PREF_FILE, IS_LOGGED_IN, USER_NAME, USER_ID, …</li>
+              <li>ORDER_KEY, CUSTOMER_KEY, TAILOR_KEY, …</li>
+              <li>USER_ROOT_KEY, ORDER_ROOT_KEY, PRODUCT_ROOT_KEY, …</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">DataStore</span>
+            <span class="badge badge-utility">Utility / Object</span>
+            <span class="cls-desc">SharedPreferences wrapper for string &amp; boolean storage</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">common/DataStore.kt</div>
+            <ul class="method-list">
+              <li>setStringData(context, key, value)</li>
+              <li>getStringData(context, key): String</li>
+              <li>setBooleanData(context, key, value)</li>
+              <li>getBooleanData(context, key): Boolean</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">SessionManager</span>
+            <span class="badge badge-utility">Utility / Singleton</span>
+            <span class="cls-desc">Lightweight session manager — login persistence via SharedPreferences</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">common/SessionManager.kt</div>
+            <ul class="method-list">
+              <li>getInstance(context: Context): SessionManager</li>
+              <li>saveSession(userId: String, userType: String)</li>
+              <li>isLoggedIn(): Boolean</li>
+              <li>getUserId(): String?</li>
+              <li>getUserType(): String?</li>
+              <li>clearSession()</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== core.model ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">core.model</span>
+        <span class="pkg-path">.core/model/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">AlertRequest</span>
+            <span class="badge badge-data-class">Data Class / Parcelable</span>
+            <span class="cls-desc">Emergency alert request with patient, severity, location data</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">core/model/AlertRequest.kt</div>
+            <ul class="method-list">
+              <li>alertId, patientId, patientName, age</li>
+              <li>severityLevel, emergencyType, diagnosis</li>
+              <li>latitude, longitude, address</li>
+              <li>status: AlertStatus, createdAt, acceptedAt, completedAt</li>
+              <li>requiresAmbulance, requiresICU, attachments</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">AlertStatus</span>
+            <span class="badge badge-enum">Enum</span>
+            <span class="cls-desc">Request lifecycle states: PENDING → ACCEPTED → COMPLETED, etc.</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">core/model/AlertStatus.kt</div>
+            <ul class="method-list">
+              <li>PENDING, ACCEPTED, IN_PROGRESS, DISPATCHED</li>
+              <li>ARRIVING, ADMITTED, COMPLETED, CANCELLED, REJECTED</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">Cases</span>
+            <span class="badge badge-data-class">Data Class</span>
+            <span class="cls-desc">Patient case model — name, diagnosis, severity code</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">core/model/Cases.kt</div>
+            <ul class="method-list">
+              <li>caseId, customerId, name, address, diagnosis</li>
+              <li>email, phone, age, diagnosisSeverityCode, treatmentSummary</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">User</span>
+            <span class="badge badge-data-class">Data Class</span>
+            <span class="cls-desc">User model with userId, password, name, role</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">core/model/User.kt</div>
+            <ul class="method-list">
+              <li>userId, userPassword, name, userRole: UserRole</li>
+              <li>toString(): String</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">UserRole</span>
+            <span class="badge badge-enum">Enum</span>
+            <span class="cls-desc">CUSTOMER(1), HOSPITAL(2), DOCTOR(3), DRIVER(4)</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">core/model/UserRole.kt</div>
+            <ul class="method-list">
+              <li>CUSTOMER(1), HOSPITAL(2), DOCTOR(3), DRIVER(4)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== LocationUtils ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">LocationUtils</span>
+        <span class="pkg-path">.LocationUtils/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">LocationServices</span>
+            <span class="badge badge-utility">Utility</span>
+            <span class="cls-desc">Placeholder location utility class (empty)</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">LocationUtils/LocationServices.kt</div>
+            <ul class="method-list">
+              <li><em>(no methods — placeholder)</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== adapters ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">adapters</span>
+        <span class="pkg-path">.adapters/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">CasesListAdapter</span>
+            <span class="badge badge-adapter">Adapter</span>
+            <span class="cls-desc">RecyclerView adapter for patient case list with severity colors</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">adapters/CasesListAdapter.kt</div>
+            <ul class="method-list">
+              <li>updateOrderList(updateCusotmerList: ArrayList&lt;Cases&gt;)</li>
+              <li>onCreateViewHolder(parent, viewType)</li>
+              <li>onBindViewHolder(holder, position)</li>
+              <li>getItemCount(): Int</li>
+              <li>CustomerListSelectClickListner — interface</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">HomeListRemediesListAdapter</span>
+            <span class="badge badge-adapter">Adapter</span>
+            <span class="cls-desc">RecyclerView adapter for home remedies list</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">adapters/HomeListRemediesListAdapter.kt</div>
+            <ul class="method-list">
+              <li>updateOrderList(remedies: ArrayList&lt;HomeRemedy&gt;)</li>
+              <li>onCreateViewHolder(parent, viewType)</li>
+              <li>onBindViewHolder(holder, position)</li>
+              <li>getItemCount(): Int</li>
+              <li>HomeRemediesClickListner — interface</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header">
+            <span class="caret">▶</span>
+            <span class="cls-name">HospitalListAdapter</span>
+            <span class="badge badge-adapter">Adapter</span>
+            <span class="cls-desc">RecyclerView adapter for hospital list</span>
+          </div>
+          <div class="cls-body">
+            <div class="file-path">adapters/HospitalListAdapter.kt</div>
+            <ul class="method-list">
+              <li>updateOrderList(orders: ArrayList&lt;Hospital&gt;)</li>
+              <li>onCreateViewHolder(parent, viewType)</li>
+              <li>onBindViewHolder(holder, position)</li>
+              <li>getItemCount(): Int</li>
+              <li>HospitalSelectClickListner — interface</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== login ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">login</span>
+        <span class="pkg-path">.login/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LoginUiState</span><span class="badge badge-sealed">Sealed Class</span><span class="cls-desc">UI state: Idle, Loading, Success(type), Error(message)</span></div>
+          <div class="cls-body"><div class="file-path">login/model/LoginUiState.kt</div><ul class="method-list"><li>Idle, Loading, Success(type: String), Error(message: String)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LoginRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Firestore login query — userId + password matching</span></div>
+          <div class="cls-body"><div class="file-path">login/repository/LoginRepository.kt</div><ul class="method-list"><li>suspend login(userId: String, password: String): LoginResult</li><li>LoginResult — sealed (Success, Failure)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LoginUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Validates input, delegates to LoginRepository</span></div>
+          <div class="cls-body"><div class="file-path">login/usecase/LoginUseCase.kt</div><ul class="method-list"><li>suspend execute(userId: String, password: String): LoginOutcome</li><li>LoginOutcome — sealed (Success, ValidationError, AuthError)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LoginViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Orchestrates login flow, exposes LiveData&lt;LoginUiState&gt;</span></div>
+          <div class="cls-body"><div class="file-path">login/viewmodel/LoginViewModel.kt</div><ul class="method-list"><li>loginState: LiveData&lt;LoginUiState&gt;</li><li>login(userId: String, password: String)</li><li>saveFcmTokenForHospital(userId: String)</li><li>resetState()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LoginViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for LoginViewModel</span></div>
+          <div class="cls-body"><div class="file-path">login/viewmodel/LoginViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass: Class&lt;T&gt;): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== sosalert ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">sosalert</span>
+        <span class="pkg-path">.sosalert/</span>
+      </div>
+      <div class="pkg-body">
+        <!-- models -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">EditEmergencyContactUiState</span><span class="badge badge-data-class">Data Class</span><span class="cls-desc">UI state for Edit Emergency Contact — fields + validation errors</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/model/EditEmergencyContactUiState.kt</div><ul class="method-list"><li>volunteerName, contactNumber, address</li><li>volunteerNameError, contactNumberError, addressError</li><li>saved: Boolean</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LocationResult</span><span class="badge badge-sealed">Sealed Class</span><span class="cls-desc">Loading, Success(location, address), Error(message)</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/model/LocationResult.kt</div><ul class="method-list"><li>Loading, Success(location, address?), Error(message)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SmsResult</span><span class="badge badge-sealed">Sealed Class</span><span class="cls-desc">Idle, Sending, Success(message), Error(message)</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/model/SmsResult.kt</div><ul class="method-list"><li>Idle, Sending, Success(message), Error(message)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SosStep</span><span class="badge badge-sealed">Sealed Class</span><span class="cls-desc">SOS pipeline steps: Idle → FetchingLocation → ResolvingAddress → SendingSms</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/model/SosStep.kt</div><ul class="method-list"><li>Idle, FetchingLocation, ResolvingAddress, SendingSms</li></ul></div>
+        </div>
+        <!-- repository -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LocationRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Wraps LocationService for location fetching</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/repository/LocationRepository.kt</div><ul class="method-list"><li>getCurrentLocation(onSuccess, onFailure)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SOSAlertRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Central SOS data repo — coordinates location, geocoder, SMS</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/repository/SOSAlertRepository.kt</div><ul class="method-list"><li>getSOSAlertStatus(): Boolean</li><li>fetchLocation(onSuccess, onFailure)</li><li>resolveAddress(lat, lng, onResult)</li><li>sendSosSms(phoneNumber, message, onSuccess, onFailure)</li></ul></div>
+        </div>
+        <!-- service -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">LocationService</span><span class="badge badge-interface">Interface</span><span class="cls-desc">Contract for fetching current device location</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/service/LocationService.kt</div><ul class="method-list"><li>fetchCurrentLocation(onSuccess, onFailure)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">FusedLocationService</span><span class="badge badge-service">Service</span><span class="cls-desc">FusedLocationProviderClient implementation of LocationService</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/service/FusedLocationService.kt</div><ul class="method-list"><li>fetchCurrentLocation(onSuccess, onFailure)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">GeocoderService</span><span class="badge badge-service">Service</span><span class="cls-desc">Android Geocoder wrapper — lat/lng → address string</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/service/GeocoderService.kt</div><ul class="method-list"><li>resolveAddress(lat, lng, onResult)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SmsService</span><span class="badge badge-interface">Interface</span><span class="cls-desc">Contract for sending SMS messages</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/service/SmsService.kt</div><ul class="method-list"><li>sendSms(phoneNumber, message, onSuccess, onFailure)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SmsSender</span><span class="badge badge-service">Service</span><span class="cls-desc">SmsManager-based implementation — sends SMS via carrier</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/service/SmsSender.kt</div><ul class="method-list"><li>sendSms(phoneNumber, message, onSuccess, onFailure)</li></ul></div>
+        </div>
+        <!-- usecase -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SOSAlertUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">SOS business logic — delegates location, address, SMS to repository</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/usecase/SOSAlertUseCase.kt</div><ul class="method-list"><li>getSOSAlertStatus(): Boolean</li><li>fetchCurrentLocation(onSuccess, onFailure)</li><li>resolveAddress(lat, lng, onResult)</li><li>sendSosSms(phoneNumber, message, onSuccess, onFailure)</li></ul></div>
+        </div>
+        <!-- userinterface -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SOSAlertFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">SOS alert UI — observe ViewModel, handle permissions, show dialogs</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/userinterface/SOSAlertFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>onDestroyView() — dismiss dialogs</li><li>setupDialogs() / dismissAllDialogs()</li><li>setupObservers()</li><li>setupClickListeners()</li><li>requestLocationAndSend()</li><li>requestSmsPermissionThenSend()</li><li>hasLocationPermission() / hasSmsPermission()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">EditEmergencyContactFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Edit emergency contact form — validates &amp; saves via ViewModel</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/userinterface/EditEmergencyContactFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState)</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>bindViews(view)</li><li>setupObservers(view)</li><li>setupClickListeners()</li><li>showOrHideError(errorView, error) — private</li><li>clearErrors() — private</li><li>newInstance() — companion factory</li></ul></div>
+        </div>
+        <!-- utils -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SosMessageBuilder</span><span class="badge badge-utility">Utility / Object</span><span class="cls-desc">Constructs formatted SOS SMS body with coordinates &amp; maps link</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/utils/SosMessageBuilder.kt</div><ul class="method-list"><li>build(lat: Double, lng: Double, address: String?): String</li></ul></div>
+        </div>
+        <!-- viewmodel -->
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SOSAlertViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Orchestrates SOS pipeline: Location → Address → SMS, exposes LiveData streams</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/viewmodel/SOSAlertViewModel.kt</div><ul class="method-list"><li>sosAlertStatus: LiveData&lt;Boolean&gt;</li><li>locationResult: LiveData&lt;LocationResult&gt;</li><li>smsResult: LiveData&lt;SmsResult&gt;</li><li>sosStep: LiveData&lt;SosStep&gt;</li><li>loadSOSAlertStatus()</li><li>sendSosAlert()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">SOSAlertViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for SOSAlertViewModel</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/viewmodel/SOSAlertViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass: Class&lt;T&gt;): T</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">EditEmergencyContactViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Validates emergency contact inputs, emits UI state</span></div>
+          <div class="cls-body"><div class="file-path">sosalert/viewmodel/EditEmergencyContactViewModel.kt</div><ul class="method-list"><li>uiState: LiveData&lt;EditEmergencyContactUiState&gt;</li><li>onSaveClicked(name, contact, address)</li><li>onSaveEventConsumed()</li><li>validateName(name) — private</li><li>validateContact(contact) — private</li><li>validateAddress(address) — private</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== ambulencelist ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">ambulencelist</span>
+        <span class="pkg-path">.ambulencelist/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">AmbulenceListRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Data source for ambulance list (stub)</span></div>
+          <div class="cls-body"><div class="file-path">ambulencelist/repository/AmbulenceListRepository.kt</div><ul class="method-list"><li>getAmbulances(): List&lt;String&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">AmbulenceListUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Business logic for ambulance list retrieval</span></div>
+          <div class="cls-body"><div class="file-path">ambulencelist/usecase/AmbulenceListUseCase.kt</div><ul class="method-list"><li>getAmbulances(): List&lt;String&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">AmbulenceListFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Ambulance list UI — hospital-side</span></div>
+          <div class="cls-body"><div class="file-path">ambulencelist/userinterface/AmbulenceListFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">AmbulenceListViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes ambulance LiveData list</span></div>
+          <div class="cls-body"><div class="file-path">ambulencelist/viewmodel/AmbulenceListViewModel.kt</div><ul class="method-list"><li>ambulances: LiveData&lt;List&lt;String&gt;&gt;</li><li>loadAmbulances()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">AmbulenceListViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for AmbulenceListViewModel</span></div>
+          <div class="cls-body"><div class="file-path">ambulencelist/viewmodel/AmbulenceListViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== bookhospitalappointment ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">bookhospitalappointment</span>
+        <span class="pkg-path">.bookhospitalappointment/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">BookHospitalAppointmentRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Appointment booking data source (stub)</span></div>
+          <div class="cls-body"><div class="file-path">bookhospitalappointment/repository/BookHospitalAppointmentRepository.kt</div><ul class="method-list"><li>bookAppointment(date: String, time: String): Boolean</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">BookHospitalAppointmentUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Business logic for hospital appointment booking</span></div>
+          <div class="cls-body"><div class="file-path">bookhospitalappointment/usecase/BookHospitalAppointmentUseCase.kt</div><ul class="method-list"><li>bookAppointment(date: String, time: String): Boolean</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">BookHospitalAppointmentFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Appointment booking form — date/time pickers, success dialog</span></div>
+          <div class="cls-body"><div class="file-path">bookhospitalappointment/userinterface/BookHospitalAppointmentFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>openDatePicker(context, onDateSelected)</li><li>openTimePicker(context, onTimeSelected)</li><li>showAppointmentSuccessDialog()</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">BookHospitalAppointmentViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes booking result LiveData</span></div>
+          <div class="cls-body"><div class="file-path">bookhospitalappointment/viewmodel/BookHospitalAppointmentViewModel.kt</div><ul class="method-list"><li>bookingResult: LiveData&lt;Boolean&gt;</li><li>bookAppointment(date, time)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">BookHospitalAppointmentViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for BookHospitalAppointmentViewModel</span></div>
+          <div class="cls-body"><div class="file-path">bookhospitalappointment/viewmodel/BookHospitalAppointmentViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== customerlist ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">customerlist</span>
+        <span class="pkg-path">.customerlist/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DiagnosisSeverity</span><span class="badge badge-enum">Enum</span><span class="cls-desc">LOW(1), MEDIUM(2), HIGH(3) — severity filter</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/model/DiagnosisSeverity.kt</div><ul class="method-list"><li>LOW(1), MEDIUM(2), HIGH(3)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">CaseListRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Fetches patient cases from Firestore with severity filter</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/repository/CaseListRepository.kt</div><ul class="method-list"><li>getCases(severity: Int? = 0)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">CaseListUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Delegates case list retrieval to repository</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/usecase/CaseListUseCase.kt</div><ul class="method-list"><li>getCases(severity: Int? = 0)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">CasesListFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Patient cases list UI — severity filter radio group, detail dialog</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/userinterface/CasesListFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — ViewModel creation</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>showCusotmerDetails(context, customer)</li><li>buildHtml(customer: Cases): String</li><li>onCustomerSelect(customer: Cases)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">CasesListViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Loads cases from Firestore, exposes LiveData with callback pattern</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/viewmodel/CasesListViewModel.kt</div><ul class="method-list"><li>customers: LiveData&lt;ArrayList&lt;Cases&gt;&gt;</li><li>loadCustomers(severity: Int? = 0)</li><li>Callback — interface (onDataReceived)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">CasesListViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for CasesListViewModel</span></div>
+          <div class="cls-body"><div class="file-path">customerlist/viewmodel/CasesListViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== doctorslist ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">doctorslist</span>
+        <span class="pkg-path">.doctorslist/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DoctorsListRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Data source for doctors list (stub)</span></div>
+          <div class="cls-body"><div class="file-path">doctorslist/repository/DoctorsListRepository.kt</div><ul class="method-list"><li>getDoctors(): List&lt;String&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DoctorsListUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Delegates doctor list retrieval to repository</span></div>
+          <div class="cls-body"><div class="file-path">doctorslist/usecase/DoctorsListUseCase.kt</div><ul class="method-list"><li>getDoctors(): List&lt;String&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DoctorsListFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Doctors list UI — hospital-side</span></div>
+          <div class="cls-body"><div class="file-path">doctorslist/userinterface/DoctorsListFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DoctorsListViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes doctors LiveData list</span></div>
+          <div class="cls-body"><div class="file-path">doctorslist/viewmodel/DoctorsListViewModel.kt</div><ul class="method-list"><li>doctors: LiveData&lt;List&lt;String&gt;&gt;</li><li>loadDoctors()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">DoctorsListViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for DoctorsListViewModel</span></div>
+          <div class="cls-body"><div class="file-path">doctorslist/viewmodel/DoctorsListViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== homeremedies ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">homeremedies</span>
+        <span class="pkg-path">.homeremedies/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemedy</span><span class="badge badge-data-class">Data Class</span><span class="cls-desc">Home remedy model — title, category, description HTML</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/model/HomeRemedy.kt</div><ul class="method-list"><li>remediesId, title, category, categoryColor</li><li>shortDescription, description</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemediesRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Returns hardcoded list of home remedies</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/repository/HomeRemediesRepository.kt</div><ul class="method-list"><li>getHomeRemedies(): List&lt;HomeRemedy&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemediesUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Delegates home remedies retrieval to repository</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/usecase/HomeRemediesUseCase.kt</div><ul class="method-list"><li>getHomeRemedies(): List&lt;HomeRemedy&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemediesFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Home remedies list UI — dialog with WebView for details</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/userinterface/HomeRemediesFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>showRemedyDialog(context, remedy)</li><li>onRemediesCLick(remedy: HomeRemedy)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemediesViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes home remedies LiveData list</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/viewmodel/HomeRemediesViewModel.kt</div><ul class="method-list"><li>homeRemedies: LiveData&lt;List&lt;HomeRemedy&gt;&gt;</li><li>loadHomeRemedies()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HomeRemediesViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for HomeRemediesViewModel</span></div>
+          <div class="cls-body"><div class="file-path">homeremedies/viewmodel/HomeRemediesViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== hospitalslist ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">hospitalslist</span>
+        <span class="pkg-path">.hospitalslist/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">Hospital</span><span class="badge badge-data-class">Data Class</span><span class="cls-desc">Hospital model — id, name, address, contact, rating</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/model/Hospital.kt</div><ul class="method-list"><li>hospitalId, hospitalName, address, contact, rating</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HospitalsListRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Returns hardcoded list of hospitals</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/repository/HospitalsListRepository.kt</div><ul class="method-list"><li>getHospitals(): List&lt;Hospital&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HospitalsListUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Delegates hospital list retrieval to repository</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/usecase/HospitalsListUseCase.kt</div><ul class="method-list"><li>getHospitals(): List&lt;Hospital&gt;</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HospitalsListFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Hospital list UI — navigates to booking on select</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/userinterface/HospitalsListFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>onHospitalSelect(hospital: Hospital)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HospitalsListViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes hospitals LiveData list</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/viewmodel/HospitalsListViewModel.kt</div><ul class="method-list"><li>hospitals: LiveData&lt;List&lt;Hospital&gt;&gt;</li><li>loadHospitals()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">HospitalsListViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for HospitalsListViewModel</span></div>
+          <div class="cls-body"><div class="file-path">hospitalslist/viewmodel/HospitalsListViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== requestlist ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">requestlist</span>
+        <span class="pkg-path">.requestlist/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListAdapter</span><span class="badge badge-adapter">Adapter</span><span class="cls-desc">RecyclerView adapter for emergency alert requests</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/adapter/RequestListAdapter.kt</div><ul class="method-list"><li>onCreateViewHolder(parent, viewType)</li><li>onBindViewHolder(holder, position)</li><li>getItemCount(): Int</li><li>RequestListSelectClickListner — interface</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Fetches alert requests from Firestore, maps to AlertRequest</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/repository/RequestListRepository.kt</div><ul class="method-list"><li>getAlertRequests()</li><li>Companion: field keys, severity constants, labels, bundle keys</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Delegates alert request list retrieval to repository</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/usecase/RequestListUseCase.kt</div><ul class="method-list"><li>getAlertRequests()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Emergency request list UI — navigates to request detail</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/userinterface/RequestListFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — ViewModel creation</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>onRequestSelected(alert: AlertRequest)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Loads alert requests from Firestore, exposes LiveData</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/viewmodel/RequestListViewModel.kt</div><ul class="method-list"><li>alertRequests: LiveData&lt;ArrayList&lt;AlertRequest&gt;&gt;</li><li>loadAlertRequests()</li><li>Callback — interface (onDataReceived)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestListViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for RequestListViewModel</span></div>
+          <div class="cls-body"><div class="file-path">requestlist/viewmodel/RequestListViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== requestdetail ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">requestdetail</span>
+        <span class="pkg-path">.requestdetail/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestDetailRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">Passthrough repository for alert request detail</span></div>
+          <div class="cls-body"><div class="file-path">requestdetail/repository/RequestDetailRepository.kt</div><ul class="method-list"><li>getAlertRequest(alertRequest: AlertRequest?): AlertRequest?</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestDetailUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Business logic for request detail retrieval</span></div>
+          <div class="cls-body"><div class="file-path">requestdetail/usecase/RequestDetailUseCase.kt</div><ul class="method-list"><li>getAlertRequest(alertRequest: AlertRequest?): AlertRequest?</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestDetailFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">Emergency request detail UI — severity, patient info, map, timeline</span></div>
+          <div class="cls-body"><div class="file-path">requestdetail/userinterface/RequestDetailFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>setRequestData(request: AlertRequest)</li><li>openMap(lat, lng) — private</li><li>formatTime(time: Long): String — private</li><li>getTimeAgo(time: Long): String — private</li><li>setSeverityColor(level: Int) — private</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestDetailViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes alert request detail LiveData</span></div>
+          <div class="cls-body"><div class="file-path">requestdetail/viewmodel/RequestDetailViewModel.kt</div><ul class="method-list"><li>alertRequest: LiveData&lt;AlertRequest?&gt;</li><li>loadAlertRequest(alertRequest: AlertRequest?)</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">RequestDetailViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for RequestDetailViewModel</span></div>
+          <div class="cls-body"><div class="file-path">requestdetail/viewmodel/RequestDetailViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== userprofiledetail ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">userprofiledetail</span>
+        <span class="pkg-path">.userprofiledetail/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">UserProfileDetailRepository</span><span class="badge badge-repository">Repository</span><span class="cls-desc">User profile data source (stub)</span></div>
+          <div class="cls-body"><div class="file-path">userprofiledetail/repository/UserProfileDetailRepository.kt</div><ul class="method-list"><li>getUserProfile(): String</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">UserProfileDetailUseCase</span><span class="badge badge-usecase">UseCase</span><span class="cls-desc">Business logic for user profile retrieval</span></div>
+          <div class="cls-body"><div class="file-path">userprofiledetail/usecase/UserProfileDetailUseCase.kt</div><ul class="method-list"><li>getUserProfile(): String</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">UserProfileDetailFragment</span><span class="badge badge-fragment">Fragment</span><span class="cls-desc">User profile detail UI (stub)</span></div>
+          <div class="cls-body"><div class="file-path">userprofiledetail/userinterface/UserProfileDetailFragment.kt</div><ul class="method-list"><li>onCreate(savedInstanceState) — DI wiring</li><li>onCreateView(inflater, container, savedInstanceState)</li><li>onViewCreated(view, savedInstanceState)</li><li>newInstance(param1, param2) — companion factory</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">UserProfileDetailViewModel</span><span class="badge badge-viewmodel">ViewModel</span><span class="cls-desc">Exposes user profile LiveData</span></div>
+          <div class="cls-body"><div class="file-path">userprofiledetail/viewmodel/UserProfileDetailViewModel.kt</div><ul class="method-list"><li>userProfile: LiveData&lt;String&gt;</li><li>loadUserProfile()</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">UserProfileDetailViewModelFactory</span><span class="badge badge-factory">Factory</span><span class="cls-desc">ViewModelProvider.Factory for UserProfileDetailViewModel</span></div>
+          <div class="cls-body"><div class="file-path">userprofiledetail/viewmodel/UserProfileDetailViewModelFactory.kt</div><ul class="method-list"><li>create(modelClass): T</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+    <!-- ========== ui.theme ========== -->
+    <li class="pkg-item">
+      <div class="pkg-header">
+        <span class="caret">▶</span>
+        <span class="pkg-name">ui.theme</span>
+        <span class="pkg-path">.ui/theme/</span>
+      </div>
+      <div class="pkg-body">
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">Color</span><span class="badge badge-composable">Compose Colors</span><span class="cls-desc">Material 3 color definitions (Purple, PurpleGrey, Pink)</span></div>
+          <div class="cls-body"><div class="file-path">ui/theme/Color.kt</div><ul class="method-list"><li>Purple80, PurpleGrey80, Pink80</li><li>Purple40, PurpleGrey40, Pink40</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">Theme</span><span class="badge badge-composable">Compose Theme</span><span class="cls-desc">HealthMateTheme — Material 3 dynamic/static color scheme</span></div>
+          <div class="cls-body"><div class="file-path">ui/theme/Theme.kt</div><ul class="method-list"><li>DarkColorScheme, LightColorScheme</li><li>HealthMateTheme(darkTheme, dynamicColor, content) — @Composable</li></ul></div>
+        </div>
+        <div class="cls-item">
+          <div class="cls-header"><span class="caret">▶</span><span class="cls-name">Type</span><span class="badge badge-composable">Compose Typography</span><span class="cls-desc">Material 3 Typography definitions</span></div>
+          <div class="cls-body"><div class="file-path">ui/theme/Type.kt</div><ul class="method-list"><li>Typography (bodyLarge)</li></ul></div>
+        </div>
+      </div>
+    </li>
+
+  </ul><!-- end .tree -->
+</section>
+
+</div><!-- end .container -->
+
+<footer style="text-align:center;padding:20px;color:var(--text-muted);font-size:.82rem;border-top:1px solid var(--border);">
+  Generated on April 12, 2026 &nbsp;•&nbsp; HealthMate Codebase Report &nbsp;•&nbsp; Documentation only — no code was modified.
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+

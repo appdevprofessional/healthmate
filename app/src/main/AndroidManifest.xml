@@ -7,8 +7,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".app.HealthMateApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -17,6 +19,33 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.HealthMateupdate">
+
+        <!-- FCM: default notification channel for background/killed messages -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="@string/default_notification_channel_id" />
+
+        <!-- FCM: default small icon for background/killed notifications -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notification" />
+
+        <!-- FCM: default accent color for background/killed notifications -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/green" />
+
+        <!--
+            FCM: default click action for background/killed notifications.
+            When the system auto-generates a notification from a `notification` payload,
+            tapping it will launch the Activity that handles this action —
+            i.e., NotificationTrampolineActivity. This lets us intercept the tap
+            and re-post a themed notification with Accept/Reject buttons.
+        -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_click_action"
+            android:value="com.nitesh.healthmate.NOTIFICATION_CLICK" />
+
         <service
             android:name=".app.MyFirebaseMessagingService"
             android:exported="false">
@@ -24,6 +53,28 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- Receiver for notification action buttons (Accept / Reject) -->
+        <receiver
+            android:name=".app.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!--
+            Transparent trampoline Activity for handling taps on system-auto-generated
+            FCM notifications (background / killed state). Extracts data from intent extras,
+            re-posts a themed notification with Accept/Reject buttons, then finishes.
+        -->
+        <activity
+            android:name=".app.NotificationTrampolineActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="com.nitesh.healthmate.NOTIFICATION_CLICK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".base.BaseHealthmateActivity"
             android:exported="false" />

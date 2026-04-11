@@ -1,9 +1,11 @@
 package com.nitesh.healthmate.login.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nitesh.healthmate.app.FcmTokenHelper
 import com.nitesh.healthmate.login.model.LoginUiState
 import com.nitesh.healthmate.login.usecase.LoginUseCase
 import kotlinx.coroutines.launch
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
  * - Orchestrates the login flow by calling [LoginUseCase].
  * - Exposes an immutable [LiveData]<[LoginUiState]> for the Activity to observe.
  * - Maps use-case outcomes to UI states (Loading / Success / Error).
+ * - Triggers FCM token persistence for hospital-type users.
  *
  * Does NOT:
  * - Hold Android Context references.
@@ -24,6 +27,10 @@ import kotlinx.coroutines.launch
 class LoginViewModel(
     private val useCase: LoginUseCase
 ) : ViewModel() {
+
+    companion object {
+        private const val TAG = "LoginViewModel"
+    }
 
     private val _loginState = MutableLiveData<LoginUiState>(LoginUiState.Idle)
 
@@ -67,6 +74,25 @@ class LoginViewModel(
     }
 
     /**
+     * Fetches the FCM device token and persists it in Firestore for hospital users.
+     *
+     * This is a fire-and-forget operation — it runs in [viewModelScope] and
+     * does not block the login navigation flow. Errors are logged but never
+     * propagated to the UI.
+     *
+     * @param userId The hospital user's identifier (used as Firestore document ID).
+     */
+    fun saveFcmTokenForHospital(userId: String) {
+        viewModelScope.launch {
+            try {
+                FcmTokenHelper.fetchAndSaveToken(userId)
+            } catch (e: Exception) {
+                Log.e(TAG, "FCM token save failed for hospital userId=$userId", e)
+            }
+        }
+    }
+
+    /**
      * Resets login state back to [LoginUiState.Idle].
      * Call after the Activity has consumed a Success/Error event to avoid re-triggering.
      */
@@ -74,4 +100,3 @@ class LoginViewModel(
         _loginState.value = LoginUiState.Idle
     }
 }
-

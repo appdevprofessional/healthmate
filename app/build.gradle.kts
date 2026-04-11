@@ -61,14 +61,13 @@ dependencies {
     implementation(libs.lottie.animation)
     implementation(libs.firebase.common.ktx)
     implementation(libs.firebase.database.ktx)
-    implementation(platform(libs.firebase.google))
-    implementation(platform(libs.firebase.core))
-    implementation(platform(libs.firebase.storage))
-    implementation(platform("com.google.firebase:firebase-bom:34.0.0")) // Ensure this is v32.5.0 or higher
-    implementation("com.google.firebase:firebase-firestore") // Use the main module
-    // Add the FCM dependency
-    implementation("com.google.firebase:firebase-messaging") // Use the main module
+    // Single Firebase BOM — manages all Firebase dependency versions
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-storage")
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.6.1") // ProcessLifecycleOwner for foreground detection
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

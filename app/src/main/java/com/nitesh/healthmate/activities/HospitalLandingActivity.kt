@@ -18,9 +18,10 @@ import com.nitesh.healthmate.base.BaseHealthmateActivity
 import com.nitesh.healthmate.databinding.ActivityLandingBinding
 import androidx.navigation.ui.setupWithNavController
 import com.nitesh.healthmate.databinding.ActivityHospitalLandingBinding
-import com.nitesh.healthmate.hospitalsection.fragment.RequestListFragment
-import com.nitesh.healthmate.hospitalsection.model.AlertRequest
-import com.nitesh.healthmate.hospitalsection.model.AlertStatus
+import com.nitesh.healthmate.requestlist.userinterface.RequestListFragment
+import com.nitesh.healthmate.requestlist.repository.RequestListRepository
+import com.nitesh.healthmate.core.model.AlertRequest
+import com.nitesh.healthmate.core.model.AlertStatus
 
 class HospitalLandingActivity : BaseHealthmateActivity() {
     lateinit var binding: ActivityHospitalLandingBinding
@@ -55,7 +56,7 @@ class HospitalLandingActivity : BaseHealthmateActivity() {
                 shodEmergencyRequest()
             }
         }
-        countDownTimer.start()
+       // countDownTimer.start()
     }
 
     private fun setupActionBar() {
@@ -177,7 +178,7 @@ class HospitalLandingActivity : BaseHealthmateActivity() {
                     )
 
                     val bundle = Bundle().apply {
-                        putParcelable("ALERT_KEY", alertRequest)
+                        putParcelable(RequestListRepository.BUNDLE_KEY_ALERT, alertRequest)
                     }
 
                     val navHostFragment =

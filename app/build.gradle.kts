@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services")
     kotlin("plugin.parcelize")
 }
 
@@ -58,6 +59,16 @@ dependencies {
     implementation(libs.androidx.navigation.fragment)
     implementation(libs.androidx.navigation.ui)
     implementation(libs.lottie.animation)
+    implementation(libs.firebase.common.ktx)
+    implementation(libs.firebase.database.ktx)
+    implementation(platform(libs.firebase.google))
+    implementation(platform(libs.firebase.core))
+    implementation(platform(libs.firebase.storage))
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0")) // Ensure this is v32.5.0 or higher
+    implementation("com.google.firebase:firebase-firestore") // Use the main module
+    // Add the FCM dependency
+    implementation("com.google.firebase:firebase-messaging") // Use the main module
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

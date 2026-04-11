@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.nitesh.healthmate.R
-import com.nitesh.healthmate.model.HomeRemedy
+import com.nitesh.healthmate.homeremedies.model.HomeRemedy
 
 class HomeListRemediesListAdapter(val context: Context?, val remedies: ArrayList<HomeRemedy>, val clickListner: HomeRemediesClickListner? = null): RecyclerView.Adapter<HomeListRemediesListAdapter.HomeRemediesViewHolder>() {
 

@@ -7,14 +7,14 @@
 
     <fragment
         android:id="@+id/sosAlertFragment"
-        android:name="com.nitesh.healthmate.fragments.SOSAlertFragment"
+        android:name="com.nitesh.healthmate.sosalert.userinterface.SOSAlertFragment"
         android:label="fragment_landing"
         tools:layout="@layout/fragment_s_o_s_alert" >
     </fragment>
 
     <fragment
         android:id="@+id/hospitalsFragment"
-        android:name="com.nitesh.healthmate.fragments.HospitalsListFragment"
+        android:name="com.nitesh.healthmate.hospitalslist.userinterface.HospitalsListFragment"
         android:label="fragment_landing"
         tools:layout="@layout/fragment_hospitals_list">
         <action
@@ -24,14 +24,14 @@
 
     <fragment
         android:id="@+id/bookAppointmentFragment"
-        android:name="com.nitesh.healthmate.fragments.BookHospitalAppointmentFragment"
+        android:name="com.nitesh.healthmate.bookhospitalappointment.userinterface.BookHospitalAppointmentFragment"
         android:label="fragment_landing_new"
         tools:layout="@layout/fragment_book_hospital_appointment">
     </fragment>
 
     <fragment
         android:id="@+id/homeRemedies"
-        android:name="com.nitesh.healthmate.fragments.HomeRemediesFragment"
+        android:name="com.nitesh.healthmate.homeremedies.userinterface.HomeRemediesFragment"
         android:label="fragment_landing"
         tools:layout="@layout/fragment_home_remedies" >
     </fragment>

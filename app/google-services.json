@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "384098320780",
+    "project_id": "vama-admin",
+    "storage_bucket": "vama-admin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384098320780:android:c5a23037bd9e41b7e596a9",
+        "android_client_info": {
+          "package_name": "com.nitesh.healthmate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcxQGHSmV_2ZzpnApNQ07Ka8iQvWkl1Sw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384098320780:android:7b4a5d2774299f8be596a9",
+        "android_client_info": {
+          "package_name": "com.skrrajouriya.vama"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcxQGHSmV_2ZzpnApNQ07Ka8iQvWkl1Sw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

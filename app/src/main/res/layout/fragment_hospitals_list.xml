@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:padding="@dimen/dp15"
     android:background="@drawable/screen_background"
-    tools:context=".fragments.HospitalsListFragment">
+    tools:context=".hospitalslist.userinterface.HospitalsListFragment">
 
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"

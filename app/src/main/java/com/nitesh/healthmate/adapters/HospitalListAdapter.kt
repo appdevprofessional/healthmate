@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.nitesh.healthmate.R
-import com.nitesh.healthmate.model.Hospital
+import com.nitesh.healthmate.hospitalslist.model.Hospital
 
 class HospitalListAdapter(val context: Context?, val hospitals: ArrayList<Hospital>, val clickListner: HospitalSelectClickListner? = null): RecyclerView.Adapter<HospitalListAdapter.HospitalsViewHolder>() {
 

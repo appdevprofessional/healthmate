@@ -6,4 +6,15 @@
     <string name="sign_up_string">New to Healthmate ? Sing up</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- SOS Alert Location -->
+    <string name="fetching_location">Fetching location…</string>
+    <string name="location_format">Lat: %1$.6f, Lng: %2$.6f</string>
+    <string name="location_unavailable">Location unavailable</string>
+
+    <!-- SOS SMS -->
+    <string name="sos_sending">Sending SOS alert…</string>
+    <string name="sos_sent_success">SOS alert sent successfully!</string>
+    <string name="sos_send_failed">Failed to send SOS alert</string>
+    <string name="sos_permission_sms">SMS permission is required to send SOS alerts</string>
 </resources>

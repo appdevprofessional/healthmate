@@ -7,28 +7,28 @@
 
     <fragment
         android:id="@+id/customerListFragment"
-        android:name="com.nitesh.healthmate.hospitalsection.fragment.CustomerListFragment"
+        android:name="com.nitesh.healthmate.customerlist.userinterface.CasesListFragment"
         android:label="fragment_customer"
         tools:layout="@layout/fragment_customer_list" >
     </fragment>
 
     <fragment
         android:id="@+id/doctorsListFragment"
-        android:name="com.nitesh.healthmate.hospitalsection.fragment.DoctorsListFragment"
+        android:name="com.nitesh.healthmate.doctorslist.userinterface.DoctorsListFragment"
         android:label="fragment_doctor"
         tools:layout="@layout/fragment_doctors_list" >
     </fragment>
 
     <fragment
         android:id="@+id/ambulestListFragment"
-        android:name="com.nitesh.healthmate.hospitalsection.fragment.AmbulenceListFragment"
+        android:name="com.nitesh.healthmate.ambulencelist.userinterface.AmbulenceListFragment"
         android:label="fragment_ambulence"
         tools:layout="@layout/fragment_ambulence_list" >
     </fragment>
 
     <fragment
         android:id="@+id/requestListFragment"
-        android:name="com.nitesh.healthmate.hospitalsection.fragment.RequestListFragment"
+        android:name="com.nitesh.healthmate.requestlist.userinterface.RequestListFragment"
         android:label="fragment_progress_case"
         tools:layout="@layout/fragment_ambulence_list" >
         <action
@@ -38,7 +38,7 @@
 
     <fragment
         android:id="@+id/requestDetailFragment"
-        android:name="com.nitesh.healthmate.hospitalsection.fragment.RequestDetailFragment"
+        android:name="com.nitesh.healthmate.requestdetail.userinterface.RequestDetailFragment"
         android:label="fragment_request_details"
         tools:layout="@layout/fragment_request_detail" >
 

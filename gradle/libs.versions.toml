@@ -15,6 +15,12 @@ constraintlayout = "2.2.0"
 navigationFragment = "2.9.5"
 navigationUi = "2.8.4"
 lottieanimation = "3.4.0"
+firebaseFirestoreKtx = "26.1.2"
+firebase = "33.7.0"
+firebasecore = "9.6.1"
+firebaseCommonKtx = "21.0.0"
+firebaseDatabaseKtx = "21.0.0"
+firebasestore = "20.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -38,6 +44,13 @@ androidx-constraintlayout = { group = "androidx.constraintlayout", name = "const
 androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
 androidx-navigation-ui = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUi" }
 lottie-animation = { group = "com.airbnb.android", name = "lottie", version.ref = "lottieanimation"}
+firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx", version.ref = "firebaseFirestoreKtx" }
+firebase-database-ktx = { group = "com.google.firebase", name = "firebase-database-ktx", version.ref = "firebaseDatabaseKtx" }
+firebase-common-ktx = { group = "com.google.firebase", name = "firebase-common-ktx", version.ref = "firebaseCommonKtx" }
+firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebasestore" }
+firebase-core = { group = "com.google.firebase", name = "firebase-core", version.ref = "firebasecore"}
+firebase-google = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase"}
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

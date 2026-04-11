@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/action_bar_bg"
-    tools:context=".fragments.HomeRemediesFragment">
-
+    tools:context=".homeremedies.userinterface.HomeRemediesFragment">
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

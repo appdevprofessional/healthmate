@@ -1,8 +1,5 @@
 package com.nitesh.healthmate.sosalert.viewmodel
 
-import android.content.Context
-import android.location.Geocoder
-import android.os.Build
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,53 +7,86 @@ import com.nitesh.healthmate.sosalert.model.LocationResult
 import com.nitesh.healthmate.sosalert.model.SmsResult
 import com.nitesh.healthmate.sosalert.model.SosStep
 import com.nitesh.healthmate.sosalert.usecase.SOSAlertUseCase
-import java.util.Locale
+import com.nitesh.healthmate.sosalert.utils.SosMessageBuilder
 
+/**
+ * ViewModel for the SOS Alert screen.
+ *
+ * Responsibilities (MVVM View-layer contract):
+ * - Exposes immutable [LiveData] streams for the Fragment to observe
+ * - Orchestrates the full SOS flow: Location → Address → SMS
+ * - Emits [SosStep] transitions to drive step-specific progress dialogs
+ * - Emits [LocationResult] for real-time location display updates
+ * - Emits [SmsResult] for final success / error feedback to the user
+ *
+ * Does NOT:
+ * - Reference Android [android.content.Context] (except through the UseCase)
+ * - Contain Geocoder, SmsManager, or any platform data-access code
+ * - Know anything about Views, Dialogs, or Fragments
+ */
 class SOSAlertViewModel(
-    private val useCase: SOSAlertUseCase,
-    private val appContext: Context
+    private val useCase: SOSAlertUseCase
 ) : ViewModel() {
 
     companion object {
+        /** E.164-formatted SOS target phone number. */
         private const val SOS_PHONE_NUMBER = "+919760415946"
     }
 
+    // -------------------------------------------------------------------------
+    // State streams
+    // -------------------------------------------------------------------------
+
     private val _sosAlertStatus = MutableLiveData<Boolean>()
+    /** Whether the SOS alert feature is currently active/enabled. */
     val sosAlertStatus: LiveData<Boolean> get() = _sosAlertStatus
 
     private val _locationResult = MutableLiveData<LocationResult>()
+    /**
+     * Location fetch + geocoder result.
+     * Used to update the "Current location" TextView in the Fragment.
+     */
     val locationResult: LiveData<LocationResult> get() = _locationResult
 
     private val _smsResult = MutableLiveData<SmsResult>(SmsResult.Idle)
+    /**
+     * Final outcome of the SMS dispatch.
+     * The Fragment observes this to show success/error toasts.
+     */
     val smsResult: LiveData<SmsResult> get() = _smsResult
 
     private val _sosStep = MutableLiveData<SosStep>(SosStep.Idle)
+    /**
+     * Current step in the SOS pipeline.
+     * The Fragment maps each step to a dedicated [android.app.ProgressDialog].
+     *
+     * Flow: [SosStep.Idle] → [SosStep.FetchingLocation] →
+     *        [SosStep.ResolvingAddress] → [SosStep.SendingSms] → [SosStep.Idle]
+     */
     val sosStep: LiveData<SosStep> get() = _sosStep
 
+    // -------------------------------------------------------------------------
+    // Actions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Loads and emits the current SOS alert enabled status.
+     * Called once when the Fragment's view is created.
+     */
     fun loadSOSAlertStatus() {
         _sosAlertStatus.value = useCase.getSOSAlertStatus()
     }
 
-    fun fetchLocation() {
-        _locationResult.value = LocationResult.Loading
-
-        useCase.fetchCurrentLocation(
-            onSuccess = { location ->
-                resolveAddress(location.latitude, location.longitude) { address ->
-                    _locationResult.postValue(LocationResult.Success(location, address))
-                }
-            },
-            onFailure = { exception ->
-                _locationResult.postValue(
-                    LocationResult.Error(exception.message ?: "Unknown error occurred")
-                )
-            }
-        )
-    }
-
     /**
-     * Full SOS flow: fetch location → resolve address → build message → send SMS.
-     * Emits [SosStep] transitions so the Fragment can show/dismiss independent ProgressDialogs.
+     * Executes the full SOS pipeline:
+     *
+     * 1. **FetchingLocation** — requests current GPS coordinates via [SOSAlertUseCase].
+     * 2. **ResolvingAddress** — converts coordinates to a readable address via [SOSAlertUseCase].
+     * 3. **SendingSms**       — dispatches the SOS SMS via [SOSAlertUseCase].
+     * 4. **Idle**             — resets step state; [smsResult] carries the final outcome.
+     *
+     * Each step transition is posted to [sosStep] so the Fragment can show/dismiss
+     * the corresponding progress dialog without containing any business logic itself.
      */
     fun sendSosAlert() {
         _smsResult.value = SmsResult.Sending
@@ -66,25 +96,23 @@ class SOSAlertViewModel(
         useCase.fetchCurrentLocation(
             onSuccess = { location ->
                 _sosStep.postValue(SosStep.ResolvingAddress)
-                resolveAddress(location.latitude, location.longitude) { address ->
-                    val addressLine = address ?: "Lat: ${location.latitude}, Lng: ${location.longitude}"
+
+                useCase.resolveAddress(location.latitude, location.longitude) { address ->
                     _locationResult.postValue(LocationResult.Success(location, address))
                     _sosStep.postValue(SosStep.SendingSms)
 
-                    val smsMessage = buildSosMessage(
+                    val message = SosMessageBuilder.build(
                         lat = location.latitude,
                         lng = location.longitude,
-                        address = addressLine
+                        address = address
                     )
 
                     useCase.sendSosSms(
                         phoneNumber = SOS_PHONE_NUMBER,
-                        message = smsMessage,
+                        message = message,
                         onSuccess = {
-                            //_sosStep.postValue(SosStep.Idle)
-                            _sosStep.postValue(SosStep.SendingSms)
+                            _sosStep.postValue(SosStep.Idle)
                             _smsResult.postValue(SmsResult.Success("SOS alert sent to $SOS_PHONE_NUMBER"))
-
                         },
                         onFailure = { exception ->
                             _sosStep.postValue(SosStep.Idle)
@@ -103,34 +131,4 @@ class SOSAlertViewModel(
             }
         )
     }
-
-    private fun buildSosMessage(lat: Double, lng: Double, address: String): String {
-        return "🚨 SOS ALERT 🚨\n" +
-                "I need immediate help!\n" +
-                "Location: $address\n" +
-                "Coordinates: $lat, $lng\n" +
-                "Maps: https://maps.google.com/?q=$lat,$lng"
-    }
-
-    private fun resolveAddress(lat: Double, lng: Double, onResult: (String?) -> Unit) {
-        if (!Geocoder.isPresent()) {
-            onResult(null)
-            return
-        }
-        val geocoder = Geocoder(appContext, Locale.getDefault())
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                geocoder.getFromLocation(lat, lng, 1) { addresses ->
-                    onResult(addresses.firstOrNull()?.getAddressLine(0))
-                }
-            } else {
-                @Suppress("DEPRECATION")
-                val addresses = geocoder.getFromLocation(lat, lng, 1)
-                onResult(addresses?.firstOrNull()?.getAddressLine(0))
-            }
-        } catch (e: Exception) {
-            onResult(null)
-        }
-    }
 }
-

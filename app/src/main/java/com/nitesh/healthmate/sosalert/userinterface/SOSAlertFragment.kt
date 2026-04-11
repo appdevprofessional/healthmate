@@ -22,6 +22,7 @@ import com.nitesh.healthmate.sosalert.model.SosStep
 import com.nitesh.healthmate.sosalert.repository.LocationRepository
 import com.nitesh.healthmate.sosalert.repository.SOSAlertRepository
 import com.nitesh.healthmate.sosalert.service.FusedLocationService
+import com.nitesh.healthmate.sosalert.service.GeocoderService
 import com.nitesh.healthmate.sosalert.service.SmsSender
 import com.nitesh.healthmate.sosalert.usecase.SOSAlertUseCase
 import com.nitesh.healthmate.sosalert.viewmodel.SOSAlertViewModel
@@ -30,6 +31,21 @@ import com.nitesh.healthmate.sosalert.viewmodel.SOSAlertViewModelFactory
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
+/**
+ * View layer for the SOS Alert feature.
+ *
+ * Responsibilities (pure MVVM View):
+ * - Inflate and bind UI views
+ * - Observe [SOSAlertViewModel] state streams
+ * - Render state into UI components (TextViews, Buttons, Dialogs)
+ * - Forward user interactions (button clicks) to the ViewModel
+ * - Request runtime permissions before triggering the SOS flow
+ *
+ * Does NOT:
+ * - Contain any business logic
+ * - Directly access location, geocoder, or SMS APIs
+ * - Make decisions about the SOS flow — it only reacts to ViewModel state
+ */
 @Suppress("DEPRECATION")
 class SOSAlertFragment : Fragment() {
 
@@ -41,9 +57,13 @@ class SOSAlertFragment : Fragment() {
     private lateinit var alertActionButton: Button
     private lateinit var currentLocationValue: TextView
 
-    // Three independent ProgressDialogs – one per SOS step
+    /** Progress dialog shown while GPS coordinates are being fetched. */
     private var locationDialog: ProgressDialog? = null
+
+    /** Progress dialog shown while the Geocoder is resolving the address. */
     private var geocoderDialog: ProgressDialog? = null
+
+    /** Progress dialog shown while the SMS is being dispatched to the carrier. */
     private var smsDialog: ProgressDialog? = null
 
     // -------------------------------------------------------------------------
@@ -53,10 +73,9 @@ class SOSAlertFragment : Fragment() {
     private val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        val fineLocationGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
-        val coarseLocationGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
-
-        if (fineLocationGranted || coarseLocationGranted) {
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
             requestSmsPermissionThenSend()
         } else {
             Toast.makeText(
@@ -73,11 +92,7 @@ class SOSAlertFragment : Fragment() {
         if (granted) {
             viewModel.sendSosAlert()
         } else {
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.sos_permission_sms),
-                Toast.LENGTH_LONG
-            ).show()
+            Toast.makeText(requireContext(), getString(R.string.sos_permission_sms), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -92,21 +107,22 @@ class SOSAlertFragment : Fragment() {
             param2 = it.getString(ARG_PARAM2)
         }
 
+        // Dependency wiring — in a production app this would live in a DI module (Hilt/Koin)
+        val appContext = requireContext().applicationContext
         val locationService = FusedLocationService(requireContext())
         val locationRepository = LocationRepository(locationService)
-        val smsSender = SmsSender(requireContext().applicationContext)
-        val repository = SOSAlertRepository(locationRepository, smsSender)
+        val smsSender = SmsSender(appContext)
+        val geocoderService = GeocoderService(appContext)
+        val repository = SOSAlertRepository(locationRepository, smsSender, geocoderService)
         val useCase = SOSAlertUseCase(repository)
-        val factory = SOSAlertViewModelFactory(useCase, requireContext().applicationContext)
+        val factory = SOSAlertViewModelFactory(useCase)
         viewModel = ViewModelProvider(this, factory)[SOSAlertViewModel::class.java]
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_s_o_s_alert, container, false)
-    }
+    ): View? = inflater.inflate(R.layout.fragment_s_o_s_alert, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -124,6 +140,7 @@ class SOSAlertFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Prevent window leaks when the fragment is destroyed mid-flow
         dismissAllDialogs()
     }
 
@@ -137,13 +154,11 @@ class SOSAlertFragment : Fragment() {
             setCancelable(false)
             isIndeterminate = true
         }
-
         geocoderDialog = ProgressDialog(requireContext()).apply {
             setMessage("Resolving address...")
             setCancelable(false)
             isIndeterminate = true
         }
-
         smsDialog = ProgressDialog(requireContext()).apply {
             setMessage("Sending SOS alert...")
             setCancelable(false)
@@ -151,6 +166,7 @@ class SOSAlertFragment : Fragment() {
         }
     }
 
+    /** Safely dismisses all dialogs — only if they are currently showing. */
     private fun dismissAllDialogs() {
         if (locationDialog?.isShowing == true) locationDialog?.dismiss()
         if (geocoderDialog?.isShowing == true) geocoderDialog?.dismiss()
@@ -158,23 +174,27 @@ class SOSAlertFragment : Fragment() {
     }
 
     // -------------------------------------------------------------------------
-    // Observers
+    // Observers — pure render logic, no business decisions
     // -------------------------------------------------------------------------
 
     private fun setupObservers() {
-        viewModel.sosAlertStatus.observe(viewLifecycleOwner) { status ->
-            alertActionButton.isEnabled = status
+        // Enable/disable the SOS button based on feature status
+        viewModel.sosAlertStatus.observe(viewLifecycleOwner) { enabled ->
+            alertActionButton.isEnabled = enabled
         }
 
+        // Update the "Current location" label as the pipeline progresses
         viewModel.locationResult.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is LocationResult.Loading -> {
                     currentLocationValue.text = getString(R.string.fetching_location)
                 }
                 is LocationResult.Success -> {
-                    val lat = result.location.latitude
-                    val lng = result.location.longitude
-                    val coords = getString(R.string.location_format, lat, lng)
+                    val coords = getString(
+                        R.string.location_format,
+                        result.location.latitude,
+                        result.location.longitude
+                    )
                     currentLocationValue.text = if (result.address != null) {
                         "${result.address}\n$coords"
                     } else {
@@ -187,7 +207,7 @@ class SOSAlertFragment : Fragment() {
             }
         }
 
-        // Drive the three ProgressDialogs based on the current SOS step
+        // Each SOS step maps 1-to-1 with a dedicated progress dialog
         viewModel.sosStep.observe(viewLifecycleOwner) { step ->
             when (step) {
                 is SosStep.FetchingLocation -> {
@@ -205,6 +225,8 @@ class SOSAlertFragment : Fragment() {
                     alertActionButton.isEnabled = false
                 }
                 is SosStep.Idle -> {
+                    // Guaranteed to run on main thread via runOnUiThread in case
+                    // postValue delivery races with window state changes
                     activity?.runOnUiThread {
                         dismissAllDialogs()
                         alertActionButton.isEnabled = true
@@ -213,12 +235,12 @@ class SOSAlertFragment : Fragment() {
             }
         }
 
+        // Final result — show toast feedback only, dialogs already handled by sosStep
         viewModel.smsResult.observe(viewLifecycleOwner) { result ->
             when (result) {
-                is SmsResult.Idle -> { /* nothing extra */ }
-                is SmsResult.Sending -> { /* dialogs handled by sosStep */ }
+                is SmsResult.Idle,
+                is SmsResult.Sending -> { /* handled by sosStep observer */ }
                 is SmsResult.Success -> {
-                    dismissAllDialogs()
                     Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show()
                 }
                 is SmsResult.Error -> {
@@ -237,9 +259,7 @@ class SOSAlertFragment : Fragment() {
     // -------------------------------------------------------------------------
 
     private fun setupClickListeners() {
-        alertActionButton.setOnClickListener {
-            requestLocationAndSend()
-        }
+        alertActionButton.setOnClickListener { requestLocationAndSend() }
     }
 
     private fun requestLocationAndSend() {
@@ -259,45 +279,25 @@ class SOSAlertFragment : Fragment() {
 
     private fun requestSmsPermissionThenSend() {
         when {
-            hasSmsPermission() -> {
-                viewModel.sendSosAlert()
-            }
+            hasSmsPermission() -> viewModel.sendSosAlert()
             shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS) -> {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.sos_permission_sms),
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(requireContext(), getString(R.string.sos_permission_sms), Toast.LENGTH_LONG).show()
                 smsPermissionRequest.launch(Manifest.permission.SEND_SMS)
             }
             else -> smsPermissionRequest.launch(Manifest.permission.SEND_SMS)
         }
     }
 
-    private fun hasLocationPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            requireContext(),
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasLocationPermission() =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    private fun hasSmsPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            requireContext(),
-            Manifest.permission.SEND_SMS
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasSmsPermission() =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
     private fun launchLocationPermissionRequest() {
         locationPermissionRequest.launch(
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         )
     }
 
@@ -312,4 +312,3 @@ class SOSAlertFragment : Fragment() {
             }
     }
 }
-

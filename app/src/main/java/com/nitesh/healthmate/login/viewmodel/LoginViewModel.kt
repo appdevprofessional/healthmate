@@ -1,0 +1,77 @@
+package com.nitesh.healthmate.login.viewmodel
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nitesh.healthmate.login.model.LoginUiState
+import com.nitesh.healthmate.login.usecase.LoginUseCase
+import kotlinx.coroutines.launch
+
+/**
+ * ViewModel for the Login screen.
+ *
+ * Responsibilities:
+ * - Orchestrates the login flow by calling [LoginUseCase].
+ * - Exposes an immutable [LiveData]<[LoginUiState]> for the Activity to observe.
+ * - Maps use-case outcomes to UI states (Loading / Success / Error).
+ *
+ * Does NOT:
+ * - Hold Android Context references.
+ * - Contain navigation logic (Activity decides based on [LoginUiState.Success.type]).
+ * - Contain input validation rules (delegated to UseCase).
+ */
+class LoginViewModel(
+    private val useCase: LoginUseCase
+) : ViewModel() {
+
+    private val _loginState = MutableLiveData<LoginUiState>(LoginUiState.Idle)
+
+    /**
+     * Observable login UI state.
+     *
+     * Possible emissions:
+     * - [LoginUiState.Idle]    → default, nothing happening
+     * - [LoginUiState.Loading] → Firestore query in-flight
+     * - [LoginUiState.Success] → credentials valid; [LoginUiState.Success.type] carries routing info
+     * - [LoginUiState.Error]   → validation or auth failure with a message
+     */
+    val loginState: LiveData<LoginUiState> get() = _loginState
+
+    /**
+     * Initiates the login flow.
+     *
+     * Called by the Activity on login button click.
+     * Input validation → Firestore query → state emission.
+     *
+     * @param userId   Raw text from the userId EditText.
+     * @param password Raw text from the password EditText.
+     */
+    fun login(userId: String, password: String) {
+        _loginState.value = LoginUiState.Loading
+
+        viewModelScope.launch {
+            val outcome = useCase.execute(userId, password)
+
+            _loginState.value = when (outcome) {
+                is LoginUseCase.LoginOutcome.Success ->
+                    LoginUiState.Success(type = outcome.type)
+
+                is LoginUseCase.LoginOutcome.ValidationError ->
+                    LoginUiState.Error(message = outcome.message)
+
+                is LoginUseCase.LoginOutcome.AuthError ->
+                    LoginUiState.Error(message = outcome.message)
+            }
+        }
+    }
+
+    /**
+     * Resets login state back to [LoginUiState.Idle].
+     * Call after the Activity has consumed a Success/Error event to avoid re-triggering.
+     */
+    fun resetState() {
+        _loginState.value = LoginUiState.Idle
+    }
+}
+

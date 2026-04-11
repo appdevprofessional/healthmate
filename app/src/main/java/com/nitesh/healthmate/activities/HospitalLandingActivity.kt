@@ -9,12 +9,14 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.Text
 import androidx.navigation.Navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.base.BaseHealthmateActivity
+import com.nitesh.healthmate.common.SessionManager
 import com.nitesh.healthmate.databinding.ActivityLandingBinding
 import androidx.navigation.ui.setupWithNavController
 import com.nitesh.healthmate.databinding.ActivityHospitalLandingBinding
@@ -42,7 +44,55 @@ class HospitalLandingActivity : BaseHealthmateActivity() {
         navView.setupWithNavController(navController)
         setupActionBar()
         hideActionBar()
+        setupLogout()
 
+    }
+
+    // -------------------------------------------------------------------------
+    // Logout
+    // -------------------------------------------------------------------------
+
+    /**
+     * Sets up the logout click listener on the toolbar's logout view.
+     */
+    private fun setupLogout() {
+        findViewById<android.view.View>(R.id.logout_anim_ll)?.setOnClickListener {
+            showLogoutConfirmation()
+        }
+    }
+
+    /**
+     * Shows a confirmation dialog before logging out.
+     */
+    private fun showLogoutConfirmation() {
+        AlertDialog.Builder(this)
+            .setTitle("Logout")
+            .setMessage("Are you sure you want to logout?")
+            .setPositiveButton("Yes") { dialog, _ ->
+                dialog.dismiss()
+                performLogout()
+            }
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    /**
+     * Clears session and navigates to [LoginActivity] with a cleared back stack.
+     */
+    private fun performLogout() {
+        // Stop any running emergency request polling
+        emergencyRunnable?.let { handler.removeCallbacks(it) }
+        emergencyRunnable = null
+
+        SessionManager.getInstance(this).clearSession()
+        val intent = Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        startActivity(intent)
+        finish()
     }
 
     override fun onResume() {

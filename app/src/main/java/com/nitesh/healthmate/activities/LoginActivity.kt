@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.base.BaseHealthmateActivity
+import com.nitesh.healthmate.common.SessionManager
 import com.nitesh.healthmate.databinding.LoginActivityBinding
 import com.nitesh.healthmate.login.model.LoginUiState
 import com.nitesh.healthmate.login.repository.LoginRepository
@@ -48,6 +49,14 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.login_activity)
         binding = LoginActivityBinding.inflate(layoutInflater)
+
+        // Auto-redirect if user is already logged in
+        val session = SessionManager.getInstance(this)
+        if (session.isLoggedIn()) {
+            val userType = session.getUserType() ?: ""
+            navigateByUserType(userType)
+            return
+        }
 
         setupViewModel()
         setupClickListeners()
@@ -134,9 +143,14 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
 
     /**
      * Routes the user to the appropriate landing screen based on Firestore `type` field.
+     * Saves the user session before navigating so the login persists across app restarts.
      * Reuses the exact navigation blocks that already existed in the original code.
      */
     private fun navigateByUserType(type: String) {
+        // Persist session
+        val userId = findViewById<android.widget.EditText>(R.id.user_name_ed).text.toString().trim()
+        SessionManager.getInstance(this).saveSession(userId, type)
+
         when (type.lowercase()) {
             "hospital" -> {
                 startActivity(Intent(this, HospitalLandingActivity::class.java))

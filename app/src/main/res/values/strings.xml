@@ -17,4 +17,15 @@
     <string name="sos_sent_success">SOS alert sent successfully!</string>
     <string name="sos_send_failed">Failed to send SOS alert</string>
     <string name="sos_permission_sms">SMS permission is required to send SOS alerts</string>
+
+    <!-- Edit Emergency Contact -->
+    <string name="edit_emergency_contact_title">Edit Emergency Contact</string>
+    <string name="edit_emergency_contact_subtitle">This contact will be notified during an SOS alert</string>
+    <string name="edit_emergency_contact_icon_desc">SOS icon</string>
+    <string name="hint_volunteer_name">Volunteer Name</string>
+    <string name="hint_contact_number">Contact Number</string>
+    <string name="hint_your_address">Your Current Address</string>
+    <string name="edit_contact_address_note">* Your current address will be included in the SOS alert message sent to the emergency contact.</string>
+    <string name="save_details">Save Details</string>
+    <string name="save_details_success">Details saved (UI only)</string>
 </resources>

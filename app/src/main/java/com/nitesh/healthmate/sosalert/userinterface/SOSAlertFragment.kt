@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.activities.LandingActivity
 import com.nitesh.healthmate.sosalert.model.LocationResult
@@ -260,6 +261,10 @@ class SOSAlertFragment : Fragment() {
 
     private fun setupClickListeners() {
         alertActionButton.setOnClickListener { requestLocationAndSend() }
+
+        requireView().findViewById<View>(R.id.edit_emergency_contact_button).setOnClickListener {
+            findNavController().navigate(R.id.action_sos_to_edit_emergency_contact)
+        }
     }
 
     private fun requestLocationAndSend() {

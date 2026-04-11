@@ -78,6 +78,7 @@
                     <androidx.appcompat.widget.AppCompatButton
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/dp40"
+                        android:id="@+id/edit_emergency_contact_button"
                         android:text="Edit"
                         android:textAllCaps="false"
                         android:backgroundTint="@null"

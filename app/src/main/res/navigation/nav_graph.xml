@@ -10,7 +10,20 @@
         android:name="com.nitesh.healthmate.sosalert.userinterface.SOSAlertFragment"
         android:label="fragment_landing"
         tools:layout="@layout/fragment_s_o_s_alert" >
+        <action
+            android:id="@+id/action_sos_to_edit_emergency_contact"
+            app:destination="@id/editEmergencyContactFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
+
+    <fragment
+        android:id="@+id/editEmergencyContactFragment"
+        android:name="com.nitesh.healthmate.sosalert.userinterface.EditEmergencyContactFragment"
+        android:label="Edit Emergency Contact"
+        tools:layout="@layout/fragment_edit_emergency_contact" />
 
     <fragment
         android:id="@+id/hospitalsFragment"

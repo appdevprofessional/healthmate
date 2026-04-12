@@ -87,7 +87,7 @@ class HospitalLandingActivity : BaseHealthmateActivity() {
         emergencyRunnable?.let { handler.removeCallbacks(it) }
         emergencyRunnable = null
 
-        SessionManager.getInstance(this).clearSession()
+        SessionManager.getInstance(this).clearSession(this)
         val intent = Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

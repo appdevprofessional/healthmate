@@ -62,8 +62,9 @@ class SessionManager private constructor(context: Context) {
     /**
      * Clears all session data. Call this during logout.
      */
-    fun clearSession() {
+    fun clearSession(context: Context) {
         prefs.edit().clear().apply()
+        DataStore.clearPatient(context)
     }
 
     // -------------------------------------------------------------------------

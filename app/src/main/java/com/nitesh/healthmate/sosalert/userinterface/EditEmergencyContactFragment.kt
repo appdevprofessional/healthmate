@@ -11,7 +11,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.activities.LandingActivity
+import com.nitesh.healthmate.sosalert.repository.PatientRepository
 import com.nitesh.healthmate.sosalert.viewmodel.EditEmergencyContactViewModel
+import com.nitesh.healthmate.sosalert.viewmodel.EditEmergencyContactViewModelFactory
 
 /**
  * View layer for the Edit Emergency Contact screen.
@@ -31,13 +33,17 @@ class EditEmergencyContactFragment : Fragment() {
     private lateinit var contactNumberError: TextView
     private lateinit var addressError: TextView
 
+    private var fieldsPopulated = false
+
     // -------------------------------------------------------------------------
     // Lifecycle
     // -------------------------------------------------------------------------
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel = ViewModelProvider(this)[EditEmergencyContactViewModel::class.java]
+        val app = requireActivity().application
+        val factory = EditEmergencyContactViewModelFactory(app, PatientRepository())
+        viewModel = ViewModelProvider(this, factory)[EditEmergencyContactViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -52,6 +58,9 @@ class EditEmergencyContactFragment : Fragment() {
 
         bindViews(view)
         setupObservers(view)
+        // Called AFTER observer is attached — guarantees the LiveData emission
+        // from loadPatientData() is always delivered to an active observer.
+        viewModel.loadPatientData()
         setupClickListeners()
     }
 
@@ -75,6 +84,24 @@ class EditEmergencyContactFragment : Fragment() {
     private fun setupObservers(view: View) {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
 
+            // Populate fields from state only on a clean load emission
+            // (no validation errors, not a save event) — avoids overwriting
+            // text the user is actively editing during an error cycle.
+            if (!fieldsPopulated &&
+                state.volunteerNameError == null &&
+                state.contactNumberError == null &&
+                state.addressError == null &&
+                !state.saved
+            ) {
+                fieldsPopulated = true
+                volunteerNameEditText.setText(state.volunteerName)
+                contactNumberEditText.setText(state.contactNumber)
+                addressEditText.setText(state.address)
+                volunteerNameEditText.setSelection(state.volunteerName.length)
+                contactNumberEditText.setSelection(state.contactNumber.length)
+                addressEditText.setSelection(state.address.length)
+            }
+
             // Show/hide inline error messages
             showOrHideError(volunteerNameError,  state.volunteerNameError)
             showOrHideError(contactNumberError,  state.contactNumberError)
@@ -82,9 +109,13 @@ class EditEmergencyContactFragment : Fragment() {
 
             // One-shot save success event
             if (state.saved) {
-                Snackbar.make(view, getString(R.string.save_details_success), Snackbar.LENGTH_LONG).show()
+                // Show sync-error warning if Firestore failed, otherwise show success
+                if (state.syncError != null) {
+                    Snackbar.make(view, state.syncError, Snackbar.LENGTH_LONG).show()
+                } else {
+                    Snackbar.make(view, getString(R.string.save_details_success), Snackbar.LENGTH_LONG).show()
+                }
                 viewModel.onSaveEventConsumed()
-                // Navigate back after success
                 requireActivity().onBackPressedDispatcher.onBackPressed()
             }
         }

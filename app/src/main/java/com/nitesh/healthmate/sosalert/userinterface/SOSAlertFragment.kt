@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.activities.LandingActivity
+import com.nitesh.healthmate.common.DataStore
 import com.nitesh.healthmate.sosalert.model.LocationResult
 import com.nitesh.healthmate.sosalert.model.SmsResult
 import com.nitesh.healthmate.sosalert.model.SosStep
@@ -91,8 +92,8 @@ class SOSAlertFragment : Fragment() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            viewModel.sendSosAlert()
-        } else {
+            viewModel.sendSosAlert(context?.let { DataStore.getPatient(it)?.emergency_cotanct })
+    } else {
             Toast.makeText(requireContext(), getString(R.string.sos_permission_sms), Toast.LENGTH_LONG).show()
         }
     }
@@ -283,8 +284,9 @@ class SOSAlertFragment : Fragment() {
     }
 
     private fun requestSmsPermissionThenSend() {
+        val mobileNumber  = context?.let { DataStore.getPatient(it) }?.emergency_cotanct
         when {
-            hasSmsPermission() -> viewModel.sendSosAlert()
+            hasSmsPermission() -> viewModel.sendSosAlert(mobileNumber)
             shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS) -> {
                 Toast.makeText(requireContext(), getString(R.string.sos_permission_sms), Toast.LENGTH_LONG).show()
                 smsPermissionRequest.launch(Manifest.permission.SEND_SMS)

@@ -10,9 +10,9 @@ import android.widget.LinearLayout
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.faishion.vaama.common.AppConstants
-import com.faishion.vaama.common.DataStore
+import com.nitesh.healthmate.common.AppConstants
 import com.nitesh.healthmate.R
+import com.nitesh.healthmate.common.DataStore
 
 /**
  * A simple [Fragment] subclass.

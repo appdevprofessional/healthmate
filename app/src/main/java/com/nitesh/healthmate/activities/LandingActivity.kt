@@ -71,7 +71,7 @@ class LandingActivity : BaseHealthmateActivity() {
      * Clears session and navigates to [LoginActivity] with a cleared back stack.
      */
     private fun performLogout() {
-        SessionManager.getInstance(this).clearSession()
+        SessionManager.getInstance(this).clearSession(this)
         val intent = Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

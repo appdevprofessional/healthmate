@@ -1,11 +1,13 @@
 package com.nitesh.healthmate.login.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nitesh.healthmate.app.FcmTokenHelper
+import com.nitesh.healthmate.common.DataStore
 import com.nitesh.healthmate.login.model.LoginUiState
 import com.nitesh.healthmate.login.usecase.LoginUseCase
 import kotlinx.coroutines.launch
@@ -88,6 +90,35 @@ class LoginViewModel(
                 FcmTokenHelper.fetchAndSaveToken(userId)
             } catch (e: Exception) {
                 Log.e(TAG, "FCM token save failed for hospital userId=$userId", e)
+            }
+        }
+    }
+
+    /**
+     * Fetches the patient document from Firestore and persists it locally
+     * via [DataStore.savePatient].
+     *
+     * This is a fire-and-forget operation — it runs in [viewModelScope] and
+     * does not block the login navigation flow. Errors are logged but never
+     * propagated to the UI.
+     *
+     * @param context Application context used by [DataStore].
+     * @param userId  The patient's identifier (used as Firestore document ID).
+     */
+    fun fetchAndSavePatient(context: Context, userId: String) {
+        viewModelScope.launch {
+            try {
+                when (val outcome = useCase.fetchPatientData(userId)) {
+                    is LoginUseCase.PatientDataOutcome.Success -> {
+                        DataStore.savePatient(context, outcome.patient)
+                        Log.d(TAG, "Patient data saved for userId=$userId")
+                    }
+                    is LoginUseCase.PatientDataOutcome.Error -> {
+                        Log.e(TAG, "Patient fetch failed: ${outcome.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Patient fetch/save failed for userId=$userId", e)
             }
         }
     }

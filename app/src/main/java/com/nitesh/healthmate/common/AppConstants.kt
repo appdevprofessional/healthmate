@@ -1,4 +1,4 @@
-package com.faishion.vaama.common
+package com.nitesh.healthmate.common
 
 object AppConstants {
 
@@ -41,6 +41,7 @@ object AppConstants {
 
     //app data persist constants
     const val USER_DATA = "user_data"
+    const val PATIENT_DATA = "patient_data"
     const val EMPTY_VALUE = ""
     const val SPACE_VALUE = " "
     const val NA_STRING = "N/A"

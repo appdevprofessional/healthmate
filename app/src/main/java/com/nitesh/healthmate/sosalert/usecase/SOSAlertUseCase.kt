@@ -56,7 +56,7 @@ class SOSAlertUseCase(
      * @param onSuccess   Invoked on successful carrier dispatch.
      * @param onFailure   Invoked with the causing [Exception].
      */
-    fun sendSosSms(
+    fun     sendSosSms(
         phoneNumber: String,
         message: String,
         onSuccess: () -> Unit,

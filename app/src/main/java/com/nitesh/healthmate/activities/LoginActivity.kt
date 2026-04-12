@@ -176,6 +176,10 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
             }
 
             "patient" -> {
+                // Fetch patient data from Firestore and save to DataStore (fire-and-forget)
+                if (::viewModel.isInitialized && userId.isNotBlank()) {
+                    viewModel.fetchAndSavePatient(applicationContext, userId)
+                }
                 startLoginProcess()
             }
 

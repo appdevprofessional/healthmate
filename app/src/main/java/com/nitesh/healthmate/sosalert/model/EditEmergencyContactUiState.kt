@@ -9,6 +9,9 @@ package com.nitesh.healthmate.sosalert.model
  *
  * [saved] flips to `true` once the user taps Save with valid inputs,
  * so the Fragment can show the success feedback and/or navigate back.
+ *
+ * [syncError] is non-null when the local save succeeded but the Firestore
+ * sync failed — the Fragment can show a non-blocking Snackbar/Toast.
  */
 data class EditEmergencyContactUiState(
     val volunteerName: String = "",
@@ -20,6 +23,9 @@ data class EditEmergencyContactUiState(
     val addressError: String? = null,
 
     /** True after a successful save action — reset to false after the event is consumed. */
-    val saved: Boolean = false
+    val saved: Boolean = false,
+
+    /** Non-null when local save succeeded but Firestore sync failed. */
+    val syncError: String? = null
 )
 

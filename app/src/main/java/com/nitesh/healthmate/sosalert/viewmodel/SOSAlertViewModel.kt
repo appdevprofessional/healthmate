@@ -88,7 +88,7 @@ class SOSAlertViewModel(
      * Each step transition is posted to [sosStep] so the Fragment can show/dismiss
      * the corresponding progress dialog without containing any business logic itself.
      */
-    fun sendSosAlert() {
+    fun sendSosAlert(mobileNumber: String?) {
         _smsResult.value = SmsResult.Sending
         _locationResult.value = LocationResult.Loading
         _sosStep.value = SosStep.FetchingLocation
@@ -108,7 +108,7 @@ class SOSAlertViewModel(
                     )
 
                     useCase.sendSosSms(
-                        phoneNumber = SOS_PHONE_NUMBER,
+                        phoneNumber = mobileNumber?: SOS_PHONE_NUMBER,
                         message = message,
                         onSuccess = {
                             _sosStep.postValue(SosStep.Idle)

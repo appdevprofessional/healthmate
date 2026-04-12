@@ -1,6 +1,7 @@
 package com.nitesh.healthmate.login.usecase
 
 import com.nitesh.healthmate.login.repository.LoginRepository
+import com.nitesh.healthmate.sosalert.model.Patient
 
 /**
  * Use case encapsulating login business logic.
@@ -53,6 +54,34 @@ class LoginUseCase(
         data class Success(val type: String) : LoginOutcome()
         data class ValidationError(val message: String) : LoginOutcome()
         data class AuthError(val message: String) : LoginOutcome()
+    }
+
+    // -------------------------------------------------------------------------
+    // Patient data fetch
+    // -------------------------------------------------------------------------
+
+    /**
+     * Fetches the patient document from Firestore via the repository and
+     * returns the mapped [Patient] model.
+     *
+     * @param userId The logged-in user's identifier (used as Firestore document ID).
+     * @return [PatientDataOutcome.Success] with the [Patient], or [PatientDataOutcome.Error].
+     */
+    suspend fun fetchPatientData(userId: String): PatientDataOutcome {
+        return when (val result = repository.fetchPatient(userId)) {
+            is LoginRepository.PatientResult.Success ->
+                PatientDataOutcome.Success(result.patient)
+            is LoginRepository.PatientResult.Failure ->
+                PatientDataOutcome.Error(result.message)
+        }
+    }
+
+    /**
+     * Outcome of [fetchPatientData], consumed by the ViewModel.
+     */
+    sealed class PatientDataOutcome {
+        data class Success(val patient: Patient) : PatientDataOutcome()
+        data class Error(val message: String) : PatientDataOutcome()
     }
 }
 

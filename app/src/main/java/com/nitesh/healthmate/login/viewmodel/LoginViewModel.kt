@@ -10,6 +10,7 @@ import com.nitesh.healthmate.app.FcmTokenHelper
 import com.nitesh.healthmate.common.DataStore
 import com.nitesh.healthmate.login.model.LoginUiState
 import com.nitesh.healthmate.login.usecase.LoginUseCase
+import com.nitesh.healthmate.sosalert.repository.HospitalFcmRepository
 import kotlinx.coroutines.launch
 
 /**
@@ -27,7 +28,8 @@ import kotlinx.coroutines.launch
  * - Contain input validation rules (delegated to UseCase).
  */
 class LoginViewModel(
-    private val useCase: LoginUseCase
+    private val useCase: LoginUseCase,
+    private val hospitalFcmRepository: HospitalFcmRepository = HospitalFcmRepository()
 ) : ViewModel() {
 
     companion object {
@@ -119,6 +121,41 @@ class LoginViewModel(
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Patient fetch/save failed for userId=$userId", e)
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Hospital FCM list
+    // -------------------------------------------------------------------------
+
+    /**
+     * Fetches all hospital FCM tokens from Firestore and persists them
+     * locally via [DataStore.saveHospitalFcmList].
+     *
+     * This is a fire-and-forget operation — it runs in [viewModelScope] and
+     * does not block any UI flow. Errors are logged but never propagated
+     * to the UI.
+     *
+     * Called for **all** user types at login so that [DataStore.getHospitalFcmList]
+     * is available regardless of whether the user is a patient or a hospital.
+     *
+     * @param context Application context used by [DataStore].
+     */
+    fun fetchAndSaveHospitalFcmIds(context: Context) {
+        viewModelScope.launch {
+            try {
+                when (val result = hospitalFcmRepository.fetchAllHospitalFcmIds()) {
+                    is HospitalFcmRepository.FetchResult.Success -> {
+                        DataStore.saveHospitalFcmList(context, result.fcmIds)
+                        Log.d(TAG, "Saved ${result.fcmIds.size} hospital FCM IDs to DataStore")
+                    }
+                    is HospitalFcmRepository.FetchResult.Failure -> {
+                        Log.e(TAG, "Hospital FCM fetch failed: ${result.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Hospital FCM fetch/save failed", e)
             }
         }
     }

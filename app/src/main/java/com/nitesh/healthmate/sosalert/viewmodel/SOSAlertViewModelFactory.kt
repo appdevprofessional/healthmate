@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.nitesh.healthmate.sosalert.usecase.SOSAlertUseCase
 
 /**
- * Factory for creating [SOSAlertViewModel] with its required [SOSAlertUseCase] dependency.
+ * Factory for creating [SOSAlertViewModel] with its required dependencies.
  *
- * Required because [SOSAlertViewModel] takes a constructor parameter and cannot be
+ * Required because [SOSAlertViewModel] takes constructor parameters and cannot be
  * instantiated by the default [ViewModelProvider] factory.
  */
 class SOSAlertViewModelFactory(

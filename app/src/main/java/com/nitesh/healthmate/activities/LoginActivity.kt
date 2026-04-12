@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import com.nitesh.healthmate.R
 import com.nitesh.healthmate.base.BaseHealthmateActivity
+import com.nitesh.healthmate.common.DataStore
 import com.nitesh.healthmate.common.SessionManager
 import com.nitesh.healthmate.databinding.LoginActivityBinding
 import com.nitesh.healthmate.login.model.LoginUiState
@@ -19,6 +20,7 @@ import com.nitesh.healthmate.login.repository.LoginRepository
 import com.nitesh.healthmate.login.usecase.LoginUseCase
 import com.nitesh.healthmate.login.viewmodel.LoginViewModel
 import com.nitesh.healthmate.login.viewmodel.LoginViewModelFactory
+import com.nitesh.healthmate.sosalert.repository.HospitalFcmRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -54,6 +56,8 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
         val session = SessionManager.getInstance(this)
         if (session.isLoggedIn()) {
             val userType = session.getUserType() ?: ""
+            // Refresh hospital FCM list in background (ViewModel not initialised yet)
+            refreshHospitalFcmListStandalone()
             navigateByUserType(userType)
             return
         }
@@ -153,6 +157,13 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
         val userId = findViewById<android.widget.EditText>(R.id.user_name_ed).text.toString().trim()
         SessionManager.getInstance(this).saveSession(userId, type)
 
+        // Fetch and cache hospital FCM IDs for all user types (fire-and-forget)
+        if (::viewModel.isInitialized) {
+            viewModel.fetchAndSaveHospitalFcmIds(applicationContext)
+        } else {
+            refreshHospitalFcmListStandalone()
+        }
+
         // For hospital users: trigger FCM token save (fire-and-forget, non-blocking)
         if (type.lowercase() == "hospital" && userId.isNotBlank()) {
             if (::viewModel.isInitialized) {
@@ -249,6 +260,34 @@ class LoginActivity : BaseHealthmateActivity(), OnClickListener {
      */
     private fun showErrorMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    // -------------------------------------------------------------------------
+    // Standalone Hospital FCM refresh (no ViewModel required)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Fetches hospital FCM tokens and saves them to [DataStore] using a standalone
+     * coroutine. Used when the ViewModel is not yet initialised (e.g. auto-redirect
+     * path where the user is already logged in).
+     */
+    private fun refreshHospitalFcmListStandalone() {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val repo = HospitalFcmRepository()
+                when (val result = repo.fetchAllHospitalFcmIds()) {
+                    is HospitalFcmRepository.FetchResult.Success -> {
+                        DataStore.saveHospitalFcmList(applicationContext, result.fcmIds)
+                        Log.d("LoginActivity", "Standalone: saved ${result.fcmIds.size} hospital FCM IDs")
+                    }
+                    is HospitalFcmRepository.FetchResult.Failure -> {
+                        Log.e("LoginActivity", "Standalone: hospital FCM fetch failed: ${result.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("LoginActivity", "Standalone: hospital FCM fetch/save failed", e)
+            }
+        }
     }
 
     // -------------------------------------------------------------------------

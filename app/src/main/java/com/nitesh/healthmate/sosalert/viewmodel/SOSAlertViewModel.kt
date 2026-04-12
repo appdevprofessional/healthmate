@@ -1,5 +1,6 @@
 package com.nitesh.healthmate.sosalert.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -29,6 +30,7 @@ class SOSAlertViewModel(
 ) : ViewModel() {
 
     companion object {
+        private const val TAG = "SOSAlertViewModel"
         /** E.164-formatted SOS target phone number. */
         private const val SOS_PHONE_NUMBER = "+919760415946"
     }

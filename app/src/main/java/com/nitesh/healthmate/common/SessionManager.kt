@@ -65,6 +65,7 @@ class SessionManager private constructor(context: Context) {
     fun clearSession(context: Context) {
         prefs.edit().clear().apply()
         DataStore.clearPatient(context)
+        DataStore.clearHospitalFcmList(context)
     }
 
     // -------------------------------------------------------------------------

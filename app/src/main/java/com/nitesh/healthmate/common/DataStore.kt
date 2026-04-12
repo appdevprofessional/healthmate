@@ -3,6 +3,7 @@ package com.nitesh.healthmate.common
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.nitesh.healthmate.sosalert.model.Patient
 
 object DataStore {
@@ -79,5 +80,57 @@ object DataStore {
         val sharedPreferences: SharedPreferences =
             context.getSharedPreferences(AppConstants.SHARE_PREF_FILE, Context.MODE_PRIVATE)
         sharedPreferences.edit().remove(AppConstants.PATIENT_DATA).apply()
+    }
+
+    // -------------------------------------------------------------------------
+    // Hospital FCM list utilities
+    // -------------------------------------------------------------------------
+
+    /**
+     * Serialises [fcmIds] to a JSON array string and persists it in
+     * SharedPreferences.
+     *
+     * @param context Any valid Android context.
+     * @param fcmIds  List of hospital FCM device tokens.
+     */
+    fun saveHospitalFcmList(context: Context, fcmIds: List<String>) {
+        val json = Gson().toJson(fcmIds)
+        val sharedPreferences: SharedPreferences =
+            context.getSharedPreferences(AppConstants.SHARE_PREF_FILE, Context.MODE_PRIVATE)
+        sharedPreferences.edit()
+            .putString(AppConstants.HOSPITAL_FCM_LIST, json)
+            .apply()
+    }
+
+    /**
+     * Retrieves the previously saved list of hospital FCM tokens.
+     *
+     * @param context Any valid Android context.
+     * @return The stored list, or an empty list if nothing was saved or
+     *         parsing fails.
+     */
+    fun getHospitalFcmList(context: Context): List<String> {
+        val sharedPreferences: SharedPreferences =
+            context.getSharedPreferences(AppConstants.SHARE_PREF_FILE, Context.MODE_PRIVATE)
+        val json = sharedPreferences.getString(AppConstants.HOSPITAL_FCM_LIST, null)
+            ?: return emptyList()
+        return try {
+            val type = object : TypeToken<List<String>>() {}.type
+            Gson().fromJson(json, type) ?: emptyList()
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Removes the stored hospital FCM list. Call during logout to avoid
+     * stale data remaining on the device.
+     *
+     * @param context Any valid Android context.
+     */
+    fun clearHospitalFcmList(context: Context) {
+        val sharedPreferences: SharedPreferences =
+            context.getSharedPreferences(AppConstants.SHARE_PREF_FILE, Context.MODE_PRIVATE)
+        sharedPreferences.edit().remove(AppConstants.HOSPITAL_FCM_LIST).apply()
     }
 }
